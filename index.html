@@ -25,7 +25,7 @@ canvas{display:block}
 kbd{background:#fff3;border:1px solid #fff6;border-radius:4px;padding:1px 6px}
 </style></head><body>
 <div id="hud">
- <div id="info"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / arrows drive &nbsp; <kbd>Space</kbd> brake<br><kbd>Shift</kbd> nitro &nbsp; <kbd>R</kbd> respawn &nbsp; <kbd>H</kbd> horn<br><kbd>L</kbd> lights &nbsp; <kbd>N</kbd> day/night &nbsp; <kbd>C</kbd> camera &nbsp; <kbd>V</kbd> car / bike &nbsp; <kbd>M</kbd> map &nbsp; <kbd>F</kbd> wings &nbsp; <kbd>Enter</kbd> get out / in</div>
+ <div id="info"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / arrows drive &nbsp; <kbd>Space</kbd> brake<br><kbd>Shift</kbd> nitro &nbsp; <kbd>R</kbd> respawn &nbsp; <kbd>H</kbd> horn<br><kbd>L</kbd> lights &nbsp; <kbd>N</kbd> day/night &nbsp; <kbd>C</kbd> camera &nbsp; <kbd>V</kbd> car / bike &nbsp; <kbd>M</kbd> map &nbsp; <kbd>F</kbd> wings &nbsp; <kbd>B</kbd> music &nbsp; <kbd>Enter</kbd> get out / in</div>
  <div id="loc"><span id="ln"></span> – <span id="dist"></span></div>
  <div id="msg"></div>
  <div id="toll"><b>Toll tax: ₹150 / ಟೋಲ್ ತೆರಿಗೆ: ₹150</b><br>Paid. Proceed to Kempegowda International Airport, Bangalore<br>ಪಾವತಿಸಲಾಗಿದೆ. ಕೆಂಪೇಗೌಡ ಅಂತರರಾಷ್ಟ್ರೀಯ ವಿಮಾನ ನಿಲ್ದಾಣದ ಕಡೆಗೆ ಮುಂದುವರಿಯಿರಿ<br><small id="tt"></small></div>
@@ -384,5 +384,116 @@ function step(dt){if(W){walk(dt);return}
 }
 function loop(){requestAnimationFrame(loop);const dt=Math.min(.05,clock.getDelta()),t=clock.elapsedTime;
  beacon.color.set(Math.floor(t*3)%2?0xff0000:0x0066ff);if(!mapOn)step(dt);drawMap();if(mapOn)drawFull();R.render(S,C)}
+/* ===== ADDON: real Bengaluru names + background music =====
+   Paste this whole block just BEFORE the last line of your script:
+   setLights();respawn('Welcome! Drive north');loop();            */
+
+/* roadside sign: pole + double-sided board. ry: 0 faces +z, PI faces -z, PI/2 faces +x, -PI/2 faces -x */
+const sb=(x,z,ry,t1,t2,bg,y=3.4)=>{
+ bx(.25,y,.25,L(0x555555),x,y/2,z);
+ const o=new THREE.Mesh(new THREE.PlaneGeometry(7,1.75),new THREE.MeshBasicMaterial({map:sgn(512,128,'bold 38px Arial',t1,t2,bg,'#fff'),side:THREE.DoubleSide}));
+ o.position.set(x,y+.9,z);o.rotation.y=ry;S.add(o);cols.push({x,z,w:.3,d:.3})};
+const GR='#1b6b3a',SH='#8a3b12',BL='#14365f';          // green = street/area, brown = shop, blue = landmark
+const E=Math.PI/2;                                       // left side of N-S road faces +x (E), right side faces -x (-E)
+
+/* New BEL Road (hospital road), MSR Nagar */
+sb(14,-100,-E,'NEW BEL ROAD','MSR Nagar, Mathikere',GR,5);
+sb(-14,100,E,'NEW BEL ROAD','MSR Nagar, Mathikere',GR,5);
+sb(-14,-20,E,'Nandini Milk Parlour','New BEL Road',SH);
+sb(-14,30,E,'Apollo Pharmacy','Opp. M S Ramaiah Hospital',SH);
+sb(14,-60,-E,'Cafe Coffee Day','New BEL Road',SH);
+sb(14,10,-E,'Domino’s Pizza','MSR Nagar',SH);
+sb(14,100,-E,'Kamat Hotel','Veg meals & tiffin',SH);
+
+/* East-west main road in front of campus (z=120) */
+sb(-110,111,0,'Reliance Smart','Gokula Extension',SH);
+sb(-200,129,Math.PI,'MATHIKERE','Bengaluru 560054',GR,5);
+sb(-330,111,0,'GOKULA EXTENSION','Near MSRIT',GR,5);
+sb(100,129,Math.PI,'HDFC Bank','ATM • Branch',SH);
+sb(150,111,0,'SANJAY NAGAR','Bengaluru',GR,5);
+sb(260,111,0,'RT NAGAR MAIN ROAD','Hebbal Kempapura',GR,5);
+sb(330,129,Math.PI,'Kamat Hotel','RT Nagar',SH);
+
+/* Bellary Road (NH 44) towards Hebbal and airport */
+sb(385,-60,E,'BELLARY ROAD (NH 44)','Hebbal • Yelahanka',GR,5);
+sb(415,-20,-E,'Esteem Mall','Hebbal',BL);
+sb(385,-200,E,'Indian Oil Petrol Bunk','Bellary Road',SH);
+sb(415,330,-E,'AIRPORT ROAD','Devanahalli • BLR',GR,5);
+sb(385,450,E,'DEVANAHALLI','Towards Kempegowda Intl. Airport',GR,5);
+sb(415,560,-E,'SADAHALLI TOLL PLAZA','NH 44',GR,5);
+
+/* Majestic */
+sb(-50,-124,0,'SUBEDAR CHATRAM ROAD','Majestic',GR,5);
+sb(-20,-106,Math.PI,'KG ROAD','Gandhinagar',GR,5);
+sb(-70,-124,0,'Sapna Book House','Books • Stationery',SH);
+sb(-190,-118,0,'KALASIPALYA','Old Bengaluru',GR,5);
+
+/* South Bangalore (x=0 southwards) */
+sb(-14,-200,E,'Bata','Footwear',SH);
+sb(14,-340,-E,'JAYANAGAR 4TH BLOCK','Shopping Complex',GR,5);
+sb(-14,-380,E,'Nandini Milk Parlour','Jayanagar',SH);
+sb(14,-420,-E,'JP NAGAR','Bengaluru 560078',GR,5);
+sb(-14,-480,E,'BTM LAYOUT','Bengaluru 560076',GR,5);
+sb(14,-540,-E,'BANNERGHATTA ROAD','Towards Arekere',GR,5);
+sb(-14,-600,E,'Vidyarthi Bhavan','Famous dosa • Basavanagudi',SH);
+sb(14,-660,-E,'SILK BOARD JUNCTION','Hosur Road • ORR',GR,5);
+
+/* Outer Ring Road */
+sb(-200,-722,0,'OUTER RING ROAD','Silk Board • Marathahalli',GR,5);
+sb(200,-722,0,'MARATHAHALLI','Outer Ring Road',GR,5);
+
+/* ---- current street name in the HUD ---- */
+const stEl=document.createElement('div');
+stEl.style.cssText='position:absolute;left:50%;top:52px;transform:translateX(-50%);background:#1b6b3acc;border:2px solid #fff;border-radius:6px;padding:4px 16px;font-size:15px;font-weight:700;letter-spacing:.5px';
+$('hud').appendChild(stEl);
+const STREETS=[ // [test(x,z), name]
+ [(x,z)=>Math.abs(x-400)<14&&z>-740&&z<250,'Bellary Road (NH 44)'],
+ [(x,z)=>Math.abs(x-400)<14&&z>=250,'Airport Road (NH 44)'],
+ [(x,z)=>Math.abs(z-775)<20&&x>90,'Airport Approach Road'],
+ [(x,z)=>Math.abs(z-120)<10&&x<-60,'Gokula Main Road, Mathikere'],
+ [(x,z)=>Math.abs(z-120)<10&&x>=-60&&x<340,'MSR Nagar – RT Nagar Road'],
+ [(x,z)=>Math.abs(z-120)<10,'Hebbal Kempapura Road'],
+ [(x,z)=>Math.abs(x)<10&&z>-115,'New BEL Road, MSR Nagar'],
+ [(x,z)=>Math.abs(z+115)<8&&x>-100&&x<5,'Subedar Chatram Road, Majestic'],
+ [(x,z)=>Math.abs(x)<10&&z<=-115&&z>-330,'Jayanagar Main Road'],
+ [(x,z)=>Math.abs(x)<10&&z<=-330&&z>-700,'Bannerghatta Road'],
+ [(x,z)=>Math.abs(z+740)<16,'Outer Ring Road (ORR)'],
+ [(x,z)=>Math.abs(x+775)<16,'Tumkur Road (NH 48)'],
+ [(x,z)=>Math.abs(x-775)<16,'Old Madras Road']];
+let lastSt='';
+setInterval(()=>{let n='';for(const s of STREETS)if(s[0](P.x,P.z)){n=s[1];break}
+ if(n!==lastSt){lastSt=n;stEl.textContent=n;stEl.style.display=n?'block':'none'}},250);
+
+/* ---- background music: generative Indian-flavoured lo-fi (Bhupali scale), no audio files needed ---- */
+const MU={on:true,s:false};
+function startMusic(){
+ if(!AC||MU.s)return;MU.s=true;
+ const master=AC.createGain();master.gain.value=.5;MU.m=master;
+ const dly=AC.createDelay();dly.delayTime.value=.375;const fb=AC.createGain();fb.gain.value=.35;
+ const wet=AC.createGain();wet.gain.value=.4;dly.connect(fb).connect(dly);dly.connect(wet).connect(master);master.connect(AC.destination);
+ /* tanpura-like drone */
+ const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=700;const dg=AC.createGain();dg.gain.value=.05;lp.connect(dg).connect(master);
+ [65.41,98,130.81,65.6].forEach(f=>{const o=AC.createOscillator();o.type='triangle';o.frequency.value=f;o.connect(lp);o.start()});
+ const lfo=AC.createOscillator(),lg=AC.createGain();lfo.frequency.value=.15;lg.gain.value=.025;lfo.connect(lg).connect(dg.gain);lfo.start();
+ /* noise buffer for hats */
+ const nb=AC.createBuffer(1,AC.sampleRate*.2,AC.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+ const SC=[0,2,4,7,9],fr=d=>130.81*2*Math.pow(2,(Math.floor(d/5)*12+SC[((d%5)+5)%5])/12);
+ const env=(g,t,a,d,pk)=>{g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(pk,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+d)};
+ const pluck=(f,t,d,v)=>{const o=AC.createOscillator(),g=AC.createGain(),fl=AC.createBiquadFilter();o.type='triangle';o.frequency.value=f;fl.type='lowpass';fl.frequency.value=2600;
+  env(g,t,.01,d,v);o.connect(fl).connect(g);g.connect(master);g.connect(dly);o.start(t);o.stop(t+d+.05)};
+ const kick=t=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(45,t+.15);env(g,t,.005,.25,.35);o.connect(g).connect(master);o.start(t);o.stop(t+.3)};
+ const tabla=(t,f)=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(f*1.4,t);o.frequency.exponentialRampToValueAtTime(f,t+.08);env(g,t,.003,.18,.14);o.connect(g).connect(master);o.start(t);o.stop(t+.2)};
+ const hat=(t,v)=>{const s=AC.createBufferSource(),g=AC.createGain(),hp=AC.createBiquadFilter();s.buffer=nb;hp.type='highpass';hp.frequency.value=7000;env(g,t,.002,.05,v);s.connect(hp).connect(g).connect(master);s.start(t)};
+ const bass=(f,t,d)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;env(g,t,.02,d,.22);o.connect(g).connect(master);o.start(t);o.stop(t+d+.05)};
+ let deg=5,i=0,nt=AC.currentTime+.1;const step=60/96/2;
+ const sched=(i,t)=>{const k=i%16;
+  if([0,6,10].includes(k))kick(t);if(k==4||k==12)tabla(t,300);if(k==7||k==15)tabla(t,420);if(k%2==0)hat(t,.05);else if(Math.random()<.4)hat(t,.025);
+  if(k==0)bass(65.41,t,step*7);if(k==8)bass(i%32==8?98:65.41,t,step*7);
+  if(i%32==0){deg=5}else if(k%2==0||Math.random()<.35){if(Math.random()<.78){deg+=[-2,-1,-1,0,1,1,2][Math.floor(Math.random()*7)];deg=Math.max(0,Math.min(9,deg));if(i%32==30)deg=5;pluck(fr(deg),t,step*(Math.random()<.3?4:2.2),.16)}}};
+ setInterval(()=>{while(nt<AC.currentTime+.25){sched(i++,nt);nt+=step}},40);
+}
+setInterval(()=>{if(AC&&!MU.s)startMusic()},300);
+addEventListener('keydown',e=>{if(e.code=='KeyB'&&!e.repeat&&MU.m){MU.on=!MU.on;MU.m.gain.setTargetAtTime(MU.on?.5:0,AC.currentTime,.1);say(MU.on?'Music on':'Music off')}});
+
 setLights();respawn('Welcome! Drive north');loop();
 </script></body></html>

@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Play the Bengaluru Drive Simulator, a browser-based 3D driving game built with Three.js.">
 <meta name="theme-color" content="#0b3d91">
-<title>Bengaluru GTA VII Drive Simulator – MS Ramaiah Hospital</title>
+<title>India &amp; World Drive Simulator – Bengaluru, Mysuru, Odisha, Uttarakhand, Assam</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#9ec9ee;font-family:"Trebuchet MS",Verdana,sans-serif;color:#fff}
 canvas{display:block}
@@ -25,7 +25,7 @@ canvas{display:block}
 kbd{background:#fff3;border:1px solid #fff6;border-radius:4px;padding:1px 6px}
 </style></head><body>
 <div id="hud">
- <div id="info"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / arrows drive &nbsp; <kbd>Space</kbd> brake<br><kbd>Shift</kbd> nitro &nbsp; <kbd>R</kbd> respawn &nbsp; <kbd>H</kbd> horn<br><kbd>L</kbd> lights &nbsp; <kbd>N</kbd> day/night &nbsp; <kbd>C</kbd> camera &nbsp; <kbd>V</kbd> car / bike &nbsp; <kbd>M</kbd> map &nbsp; <kbd>F</kbd> wings &nbsp; <kbd>B</kbd> music &nbsp; <kbd>Enter</kbd> get out / in</div>
+ <div id="info"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / arrows drive &nbsp; <kbd>Space</kbd> brake<br><kbd>Shift</kbd> nitro &nbsp; <kbd>R</kbd> respawn &nbsp; <kbd>H</kbd> horn<br><kbd>L</kbd> lights &nbsp; <kbd>N</kbd> day/night &nbsp; <kbd>C</kbd> camera &nbsp; <kbd>V</kbd> car / bike &nbsp; <kbd>M</kbd> map &nbsp; <kbd>P</kbd> travel anywhere &nbsp; <kbd>F</kbd> wings &nbsp; <kbd>B</kbd> music &nbsp; <kbd>Enter</kbd> get out / in<br><kbd>S</kbd>+<kbd>R</kbd> car → SPACESHIP (on ground), <kbd>Space</kbd> launch<br>In space: <kbd>W</kbd><kbd>S</kbd> thrust, arrows / <kbd>A</kbd><kbd>D</kbd> steer, <kbd>Q</kbd><kbd>E</kbd> roll, <kbd>Shift</kbd> HYPERDRIVE (super fast), <kbd>Space</kbd> brake<br><kbd>Tab</kbd> pick planet, <kbd>G</kbd> aim at it, fly down &amp; hold <kbd>Space</kbd> to land, <kbd>W</kbd> lift off, <kbd>T</kbd> back to Earth</div>
  <div id="loc"><span id="ln"></span> – <span id="dist"></span></div>
  <div id="msg"></div>
  <div id="toll"><b>Toll tax: ₹150 / ಟೋಲ್ ತೆರಿಗೆ: ₹150</b><br>Paid. Proceed to Kempegowda International Airport, Bangalore<br>ಪಾವತಿಸಲಾಗಿದೆ. ಕೆಂಪೇಗೌಡ ಅಂತರರಾಷ್ಟ್ರೀಯ ವಿಮಾನ ನಿಲ್ದಾಣದ ಕಡೆಗೆ ಮುಂದುವರಿಯಿರಿ<br><small id="tt"></small></div>
@@ -38,24 +38,24 @@ kbd{background:#fff3;border:1px solid #fff6;border-radius:4px;padding:1px 6px}
 <div id="fm"><div>City map. Press <kbd>Esc</kbd> to close (game is paused)</div><canvas id="fmc"></canvas></div>
 <div id="ov">
  <h1>Bengaluru Drive Simulator</h1>
- <p>Start at the green START pad. Head north for the hospital, MSRIT, MSRCASC, RT Nagar, Manyata Tech Park, the Hebbal flyover, the toll gate and the airport, where planes take off. Head south for South Bangalore and the ORR. West of the start is Majestic bus stand and Namma Metro. <kbd>V</kbd> switches car and bike, <kbd>M</kbd> opens the map.</p>
+ <p>Start at the green START pad. Head north for the hospital, MSRIT, MSRCASC, RT Nagar, Manyata Tech Park, the Hebbal flyover, the toll gate and the airport, where planes take off. Head south for South Bangalore and the ORR. West of the start is Majestic bus stand and Namma Metro. Beyond Bengaluru the world never ends: drive out in any direction (or press <kbd>P</kbd>) to reach Mysuru, Odisha, Uttarakhand, Assam, all of India and cities on every continent, each with named streets. <kbd>V</kbd> switches car and bike, <kbd>M</kbd> opens the map.</p>
  <button id="go">Start driving</button>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-const R=new THREE.WebGLRenderer({antialias:true});R.setSize(innerWidth,innerHeight);R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;document.body.prepend(R.domElement);
-const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,1,3000);
+const R=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});R.autoClear=false;R.setSize(innerWidth,innerHeight);R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;document.body.prepend(R.domElement);
+const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.5,1200);
 const sun=new THREE.DirectionalLight(0xffffff,1);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
-const sc=sun.shadow.camera;sc.left=sc.bottom=-70;sc.right=sc.top=70;sc.far=300;S.add(sun,sun.target);
-const hemi=new THREE.HemisphereLight(0xbfd8ff,0x556644,.7);S.add(hemi);
+const sc=sun.shadow.camera;sc.left=sc.bottom=-70;sc.right=sc.top=70;sc.far=300;sun.shadow.bias=-.0004;sun.shadow.normalBias=.06;sun.layers.enable(1);S.add(sun,sun.target);
+const hemi=new THREE.HemisphereLight(0xbfd8ff,0x556644,.7);hemi.layers.enable(1);S.add(hemi);
 addEventListener('resize',()=>{R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()});
 
 /* helpers */
 const L=c=>new THREE.MeshLambertMaterial({color:c});
 const mk=(g,m,x,y,z,p=S)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o};
 const bx=(w,h,d,m,x,y,z,p)=>mk(new THREE.BoxGeometry(w,h,d),m,x,y,z,p);
-const cv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t};
+const cv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t};
 const decal=(t,w,h,x,y,z,rx,ry,rz)=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,transparent:true,polygonOffset:true,polygonOffsetFactor:-2}));o.position.set(x,y,z);o.rotation.set(rx||0,ry||0,rz||0);S.add(o);return o};
 const win=cv(128,128,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillStyle='#4a6a8a';for(let i=0;i<4;i++)for(let j=0;j<4;j++)g.fillRect(i*32+6,j*32+8,20,16)});
 const wm=(c,w,h)=>{const t=win.clone();t.needsUpdate=true;t.repeat.set(w/16,h/16);return new THREE.MeshLambertMaterial({color:c,map:t})};
@@ -63,7 +63,7 @@ let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 const cols=[];
 
 /* world */
-S.background=new THREE.Color(0x9ec9ee);S.fog=new THREE.Fog(0x9ec9ee,120,760);
+const skyBase=new THREE.Color(0x9ec9ee),skyCol=skyBase.clone(),BLACK=new THREE.Color(0x000004);S.fog=new THREE.Fog(0x9ec9ee,120,760);
 const water=mk(new THREE.PlaneGeometry(3000,3000),L(0x2a5a8a),0,-15,0);water.rotation.x=-Math.PI/2;
 const sh=new THREE.Shape();sh.moveTo(-800,-800);sh.lineTo(800,-800);sh.lineTo(800,800);sh.lineTo(-800,800);const hl=new THREE.Path();hl.moveTo(-160,103);hl.lineTo(-90,103);hl.lineTo(-90,127);hl.lineTo(-160,127);sh.holes.push(hl);
 const ground=mk(new THREE.ShapeGeometry(sh),L(0x4f7f3f),0,0,0);ground.rotation.x=-Math.PI/2;
@@ -81,7 +81,7 @@ decal(archTex,19,3,0,9,13.45,0,Math.PI,0);
 
 /* ramp */
 const ramp=bx(12,.4,20.22,L(0xd9822b),0,1.3,70);ramp.rotation.x=-Math.atan(.15);
-const gh=(x,z,y=0)=>{if(Math.abs(x)>800||Math.abs(z)>800)return -1e9;if(x>-160&&x<-90&&z>-127&&z<-103)return x>-120?(x+90)*.2667:-8;let h=0,c;
+const gh=(x,z,y=0)=>{if(Math.abs(x)>800||Math.abs(z)>800)return WH(x,z);if(x>-160&&x<-90&&z>-127&&z<-103)return x>-120?(x+90)*.2667:-8;let h=0,c;
  if(Math.abs(x)<6&&z>60&&z<80&&(c=(z-60)*.15)<=y+.8)h=c;
  if(Math.abs(x-400)<6&&z>20&&z<220){c=z<60?(z-20)*.2:z<180?8:(220-z)*.2;if(c<=y+.8)h=Math.max(h,c)}
  return h};
@@ -280,7 +280,7 @@ const AVG=new THREE.Group();AVG.visible=false;AVG.scale.setScalar(1.3);S.add(AVG
 const ajk=L(0x1e88e5),alg=[-.1,.1].map(x=>{const l=new THREE.Group();l.position.set(x,.5,0);bx(.14,.5,.16,L(0x2b3a67),0,-.25,0,l);AVG.add(l);return l}),
  aar=[-.26,.26].map(x=>{const a=new THREE.Group();a.position.set(x,1.02,0);bx(.1,.5,.12,ajk,0,-.22,0,a);AVG.add(a);return a});
 bx(.4,.55,.24,ajk,0,.78,0,AVG);mk(new THREE.SphereGeometry(.15,10,8),L(0xd7a57b),0,1.22,0,AVG);bx(.3,.08,.32,L(0xffd400),0,1.37,.03,AVG);
-function locHud(){let nb=POI[0],nd=1e9;POI.forEach(q=>{const d=Math.hypot(P.x-q[1],P.z-q[2]);if(d<nd){nd=d;nb=q}});$('loc').style.display=nd<110?'block':'none';$('ln').textContent=nb[4];$('dist').textContent=Math.round(nd)+' m'}
+let lhT=0;function locHud(){if(--lhT>0)return;lhT=8;let nb=POI[0],nd=1e9;POI.forEach(q=>{const d=Math.hypot(P.x-q[1],P.z-q[2]);if(d<nd){nd=d;nb=q}});$('loc').style.display=nd<110?'block':'none';$('ln').textContent=nb[4];$('dist').textContent=Math.round(nd)+' m'}
 function toggleWalk(){
  if(!W){if(FL){say('Land first - press F');return}if(Math.abs(P.sp)>6){say('Stop the vehicle first (Space to brake)');return}
   Object.assign(parked,{x:P.x,y:P.y,z:P.z,h:P.h,pitch:P.pitch});P.sp=0;P.steer=0;pk.x=P.x;pk.z=P.z;pk.w=pk.d=BK?.8:1.6;cols.push(pk);
@@ -303,20 +303,20 @@ function walk(dt){
  updateTraffic(dt);updateAmbient(dt);
  const dh=((P.h-camH+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;camH+=dh*Math.min(1,dt*6);
  C.position.set(P.x-Math.sin(camH)*5,P.y+2.4,P.z-Math.cos(camH)*5);C.lookAt(P.x,P.y+1.3,P.z);C.fov+=(62-C.fov)*Math.min(1,dt*3);C.updateProjectionMatrix();
- S.fog.near=120;S.fog.far=760;sun.position.set(P.x+60,P.y+100,P.z+40);sun.target.position.set(P.x,P.y,P.z);
- if(AC){eng.frequency.value=30;horn.gain.value=0}
- $('kmh').textContent=Math.round(Math.abs(sp)*3.6);$('alt').textContent='';locHud();
+ S.fog.near=120;S.fog.far=760;sunFollow();
+ if(AC){eng.frequency.setTargetAtTime(30,AC.currentTime,.1);horn.gain.setTargetAtTime(0,AC.currentTime,.05)}
+ tx($('kmh'),Math.round(Math.abs(sp)*3.6));tx($('alt'),'');locHud();
  if(msgT>0){msgT-=dt;if(msgT<=0)$('msg').style.opacity=0}}
 
 /* state */
 const P={x:0,y:0,z:-2,vy:0,h:0,sp:0,steer:0,pitch:0,ground:true},K={};
 let nitro=100,lightsOn=false,night=false,camMode=0,camH=0,msgT=0;
-const respawn=(m)=>{FL=false;if(W){W=false;AVG.visible=false;RAD=BK?1.2:1.8;const i=cols.indexOf(pk);if(i>=0)cols.splice(i,1)}Object.assign(P,{x:0,y:0,z:-2,vy:0,h:0,sp:0,steer:0,pitch:0,ground:true});camH=0;say(m||'Respawned at START')};
+const respawn=(m)=>{resetVeh();FL=false;if(W){W=false;AVG.visible=false;RAD=BK?1.2:1.8;const i=cols.indexOf(pk);if(i>=0)cols.splice(i,1)}Object.assign(P,{x:0,y:0,z:-2,vy:0,h:0,sp:0,steer:0,pitch:0,ground:true});camH=0;say(m||'Respawned at START')};
 function say(t){const m=$('msg');m.textContent=t;m.style.opacity=1;msgT=2}
 function setLights(){heads.forEach(l=>l.intensity=lightsOn?2.2:0);lampM.color.set(lightsOn?0xffffcc:0x777766)}
-function setNight(){S.background.set(night?0x070b1a:0x9ec9ee);S.fog.color.copy(S.background);sun.intensity=night?.12:1;hemi.intensity=night?.25:.7;lightsOn=night;setLights()}
+function setNight(){skyBase.set(night?0x070b1a:0x9ec9ee);sun.intensity=night?.12:1;hemi.intensity=night?.25:.7;lightsOn=night;setLights()}
 addEventListener('keydown',e=>{if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.repeat)return;K[e.code]=1;initAudio();
- if(e.code=='KeyR')respawn();if(e.code=='KeyL'){lightsOn=!lightsOn;setLights()}if(e.code=='KeyN'){night=!night;setNight()}if(e.code=='KeyC')camMode=(camMode+1)%3;if(e.code=='Enter'&&!mapOn&&$('ov').style.display=='none')toggleWalk();if(e.code=='KeyF'&&!W)fly();if(e.code=='KeyM')setMap(!mapOn);if(e.code=='Escape')setMap(false);if(e.code=='KeyV'&&!W){BK=!BK;car.visible=!BK;bike.visible=BK;RAD=BK?1.2:1.8;setLights();say(BK?'Suzuki Gixxer 150 - Rider: ADITYA':'Car selected')}});
+ if(e.code=='KeyS')lastS=performance.now();if(e.code=='KeyR'){if(K.KeyS||performance.now()-lastS<450)toggleShip();else respawn()}if(e.code=='KeyL'){lightsOn=!lightsOn;setLights()}if(e.code=='KeyN'){night=!night;setNight()}if(e.code=='KeyC')camMode=(camMode+1)%3;if(e.code=='Enter'&&!mapOn&&!RK.on&&!SPC.on&&$('ov').style.display=='none')toggleWalk();if(e.code=='KeyF'&&!W&&!RK.on&&!SPC.on)fly();if(e.code=='KeyM')setMap(!mapOn);if(e.code=='Escape')setMap(false);if(e.code=='KeyV'&&!W&&!RK.on&&!SPC.on){BK=!BK;car.visible=!BK;bike.visible=BK;RAD=BK?1.2:1.8;setLights();say(BK?'Suzuki Gixxer 150 - Rider: ADITYA':'Car selected')}});
 addEventListener('keyup',e=>K[e.code]=0);
 addEventListener('blur',()=>{for(const k in K)K[k]=0});
 
@@ -337,7 +337,7 @@ function drawMap(){const k=.25,cx=P.x,cz=P.z,X=x=>75+(x-cx)*k,Y=z=>75-(z-cz)*k;m
 
 /* loop */
 const clock=new THREE.Clock();let flash=0;
-function step(dt){if(W){walk(dt);return}
+function step(dt){if(W){walk(dt);return}if(RK.on&&!SPC.on){rocketStep(dt);return}if(SPC.on){spaceStep(dt);return}
  const th=(K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0),st=(K.KeyA||K.ArrowLeft?1:0)-(K.KeyD||K.ArrowRight?1:0);
  const nit=(K.ShiftLeft||K.ShiftRight)&&th>0&&nitro>0&&P.ground;
  nitro=Math.max(0,Math.min(100,nitro+(nit?-28:7)*dt));
@@ -349,7 +349,7 @@ function step(dt){if(W){walk(dt);return}
   P.sp-=P.sp*.12*dt;
   P.sp=Math.max(-14,Math.min(max,P.sp));
  }
- if(FL){const up=(K.Space?1:0)-((K.ShiftLeft||K.ShiftRight)?1:0);P.sp+=th*22*dt;P.sp-=P.sp*.05*dt;P.sp=Math.max(18,Math.min(110,P.sp));P.vy+=(up*45-P.vy)*Math.min(1,dt*2.5);if(P.y>1500&&P.vy>0)P.vy=0;P.ground=false}
+ if(FL){const up=(K.Space?1:0)-((K.ShiftLeft||K.ShiftRight)?1:0);P.sp+=th*22*dt;P.sp-=P.sp*.05*dt;P.sp=Math.max(18,Math.min(110,P.sp));P.vy+=(up*(45+Math.min(P.y,5000)*.03)-P.vy)*Math.min(1,dt*2.5);P.ground=false;if(P.y>6000){enterSpace();return}}
  P.steer+=(st-P.steer)*Math.min(1,dt*8);
  P.h+=P.steer*Math.min(1,Math.abs(P.sp)/6)*Math.sign(P.sp)*(BK?2.1:1.7)*dt*(FL?.5:(1-Math.abs(P.sp)/95)*(P.ground?1:.2));
  const dx=Math.sin(P.h),dz=Math.cos(P.h),ox=P.x,oz=P.z;
@@ -367,23 +367,25 @@ function step(dt){if(W){walk(dt);return}
  let tp=0;if(P.ground&&g>-1e8)tp=-Math.atan((gh(P.x+dx*2,P.z+dz*2,P.y)-gh(P.x-dx*2,P.z-dz*2,P.y))/4);else tp=Math.max(-.5,Math.min(.5,-P.vy*.035));
  P.pitch+=(tp-P.pitch)*Math.min(1,dt*8);
  const vh=BK?bike:car;vh.position.set(P.x,P.y,P.z);vh.rotation.set(P.pitch,P.h,BK?-P.steer*Math.min(1,Math.abs(P.sp)/14)*.5:(FL?-P.steer*.6:0));
- pivots.forEach(p=>p.rotation.y=P.steer*.45);wheels.forEach(w=>w.rotation.x+=P.sp*dt/.38);bwh.forEach(w=>w.rotation.x+=P.sp*dt/.33);
+ pivots.forEach(p=>p.rotation.y=P.steer*.45);fl1.visible=FL&&!BK&&(th>0||!!K.Space);if(fl1.visible)fl1.scale.set(1,.8+Math.random()*.5,1);wheels.forEach(w=>w.rotation.x+=P.sp*dt/.38);bwh.forEach(w=>w.rotation.x+=P.sp*dt/.33);
  updateTraffic(dt);updateAmbient(dt);const braking=K.Space||(th<0&&P.sp>1);tailM.color.set(braking?0xff2222:0x661111);
  /* sound */
- if(AC){eng.frequency.value=55+Math.abs(P.sp)*3.2+(th?18:0)+(nit?30:0);horn.gain.value=K.KeyH?.12:0}
+ if(AC){eng.frequency.setTargetAtTime(55+Math.abs(P.sp)*3.2+(th?18:0)+(nit?30:0),AC.currentTime,.06);horn.gain.setTargetAtTime(K.KeyH?.12:0,AC.currentTime,.03)}
  /* camera */
  let dh=((P.h-camH+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;camH+=dh*Math.min(1,dt*4);
  if(camMode==1){C.position.set(P.x+dx*.4,P.y+1.45,P.z+dz*.4);C.lookAt(P.x+dx*20,P.y+1.3+P.pitch*-12,P.z+dz*20)}
  else{const dist=camMode?18:(BK?6:(FL?14:9)),hh=camMode?9:(BK?2.6:(FL?5:3.6));C.position.set(P.x-Math.sin(camH)*dist,P.y+hh,P.z-Math.cos(camH)*dist);C.lookAt(P.x+dx*4,P.y+1.2,P.z+dz*4)}
  C.fov+=((62+Math.abs(P.sp)*.5+(nit?10:0))-C.fov)*Math.min(1,dt*3);C.updateProjectionMatrix();S.fog.near=120+Math.max(0,P.y)*.8;S.fog.far=760+Math.max(0,P.y)*2.5;
- sun.position.set(P.x+60,P.y+100,P.z+40);sun.target.position.set(P.x,P.y,P.z);
+ sunFollow();
  /* hud */
- $('kmh').textContent=Math.round(Math.abs(P.sp)*3.6);$('alt').textContent=FL?'ALT '+Math.round(P.y)+' m':'';$('nbi').style.width=nitro+'%';
+ tx(uEl,'km/h');tx($('kmh'),Math.round(Math.abs(P.sp)*3.6));tx($('alt'),FL?(P.y>1000?'ALT '+(P.y/1000).toFixed(1)+' km':'ALT '+Math.round(P.y)+' m'):'');$('nbi').style.width=nitro+'%';
  locHud();
  if(msgT>0){msgT-=dt;if(msgT<=0)$('msg').style.opacity=0}
 }
-function loop(){requestAnimationFrame(loop);const dt=Math.min(.05,clock.getDelta()),t=clock.elapsedTime;
- beacon.color.set(Math.floor(t*3)%2?0xff0000:0x0066ff);if(!mapOn)step(dt);drawMap();if(mapOn)drawFull();R.render(S,C)}
+function loop(){requestAnimationFrame(loop);const dt=Math.min(.1,clock.getDelta()),t=clock.elapsedTime;
+ beacon.color.set(Math.floor(t*3)%2?0xff0000:0x0066ff);adapt(dt);if(!mapOn){const n=Math.ceil(dt/(1/45));for(let i=0;i<n;i++)step(dt/n)}
+ if(++mmT%4==0)drawMap();if(mapOn)drawFull();draw()}
+let mmT=0;
 /* ===== ADDON: real Bengaluru names + background music =====
    Paste this whole block just BEFORE the last line of your script:
    setLights();respawn('Welcome! Drive north');loop();            */
@@ -461,7 +463,7 @@ const STREETS=[ // [test(x,z), name]
  [(x,z)=>Math.abs(x+775)<16,'Tumkur Road (NH 48)'],
  [(x,z)=>Math.abs(x-775)<16,'Old Madras Road']];
 let lastSt='';
-setInterval(()=>{let n='';for(const s of STREETS)if(s[0](P.x,P.z)){n=s[1];break}
+setInterval(()=>{if(Math.abs(P.x)>805||Math.abs(P.z)>805)return;let n='';for(const s of STREETS)if(s[0](P.x,P.z)){n=s[1];break}
  if(n!==lastSt){lastSt=n;stEl.textContent=n;stEl.style.display=n?'block':'none'}},250);
 
 /* ---- background music: generative Indian-flavoured lo-fi (Bhupali scale), no audio files needed ---- */
@@ -494,6 +496,724 @@ function startMusic(){
 }
 setInterval(()=>{if(AC&&!MU.s)startMusic()},300);
 addEventListener('keydown',e=>{if(e.code=='KeyB'&&!e.repeat&&MU.m){MU.on=!MU.on;MU.m.gain.setTargetAtTime(MU.on?.5:0,AC.currentTime,.1);say(MU.on?'Music on':'Music off')}});
+
+/* ===== PERF: freeze static matrices ===== */
+S.updateMatrixWorld(true);S.children.forEach(o=>{if(o.isMesh)o.matrixAutoUpdate=false});[HG,amb].forEach(g=>g.traverse(o=>o.matrixAutoUpdate=false));
+/* ===== SPACE + ROCKET ADDON ===== */
+const tx=(e,v)=>{if(e._v!==v){e._v=v;e.textContent=v}},uEl=document.querySelector('#spd span');
+let lastS=0,pr=Math.min(devicePixelRatio,2),fa=0,fc=0;
+function adapt(dt){fa+=dt;fc++;if(fa>1.5){if(fc/fa<38&&pr>.75){pr=Math.max(.75,pr-.15);R.setPixelRatio(pr)}fa=fc=0}}
+const SD=new THREE.Vector3(),SD0=new THREE.Vector3(.48,.8,.32).normalize(),SPD=new THREE.Vector3(.45,.7,.55).normalize();
+function sunFollow(){const a=SPC.on?1:Math.min(1,Math.max(0,(P.y-1500)/4500)),d=SD.copy(SD0).lerp(SPD,a).normalize(),q=.14,x=Math.round(P.x/q)*q,y=Math.round(P.y/q)*q,z=Math.round(P.z/q)*q;
+ sun.target.position.set(x,y,z);sun.position.set(x+d.x*115,y+d.y*115,z+d.z*115)}
+const SPC={on:false,sp:0,warp:0,off:new THREE.Vector3()},SQ=new THREE.Quaternion(),ER=6371,EC=new THREE.Vector3(0,-ER,0),MC=new THREE.Vector3(70000,25000,-95000),MR=1737;
+const qT=new THREE.Quaternion(),eU=new THREE.Euler(),vF=new THREE.Vector3(),vU=new THREE.Vector3(),vT=new THREE.Vector3(),vP=new THREE.Vector3(),mT=new THREE.Matrix4();
+/* space backdrop scene (own camera: huge far plane, no depth fighting) */
+const SPS=new THREE.Scene(),camSP=new THREE.PerspectiveCamera(65,1,20,3e7),BG=new THREE.Group(),EG=new THREE.Group();
+const spl=new THREE.DirectionalLight(0xffffff,1.7);spl.position.copy(SPD).multiplyScalar(1000);SPS.add(spl,new THREE.AmbientLight(0x1a2236,1),BG,EG);
+const sA=new Float32Array(3600);for(let i=0;i<1200;i++){const u=Math.random()*2-1,a=Math.random()*6.283,r=Math.sqrt(1-u*u);sA.set([r*Math.cos(a)*1e6,u*1e6,r*Math.sin(a)*1e6],i*3)}
+const sG=new THREE.BufferGeometry();sG.setAttribute('position',new THREE.BufferAttribute(sA,3));
+const starM=new THREE.PointsMaterial({color:0xffffff,size:1.8,sizeAttenuation:false,transparent:true,depthWrite:false,fog:false}),stars=new THREE.Points(sG,starM);stars.frustumCulled=false;BG.add(stars);
+const glow=(c1,c2)=>{const t=cv(128,128,(g,w,h)=>{const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,c1);r.addColorStop(1,c2);g.fillStyle=r;g.fillRect(0,0,w,h)});t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;return t};
+const spr=(t,s,x,y,z,o)=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,opacity:o,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));m.scale.setScalar(s);m.position.set(x,y,z);m.frustumCulled=false;BG.add(m)};
+spr(glow('rgba(255,250,235,1)','rgba(255,160,50,0)'),2.4e5,SPD.x*8e5,SPD.y*8e5,SPD.z*8e5,1);
+[[-6e5,2e5,7e5,'rgba(110,60,190,.9)',9e5,.22],[5e5,-3e5,-7e5,'rgba(40,100,200,.9)',8e5,.2],[-3e5,-4e5,-8e5,'rgba(200,60,120,.8)',7e5,.14]].forEach(n=>spr(glow(n[3],'rgba(0,0,0,0)'),n[4],n[0],n[1],n[2],n[5]));
+const eT=cv(1024,512,(g,w,h)=>{g.fillStyle='#14478c';g.fillRect(0,0,w,h);for(let i=0;i<260;i++){g.fillStyle=['#3f7a3a','#5b8c3e','#8a8a52','#2f6a38'][i&3];const x=Math.random()*w,y=h*.15+Math.random()*h*.7,r=8+Math.random()*30;for(let k=0;k<5;k++){g.beginPath();g.ellipse(x+(Math.random()-.5)*r*1.4,y+(Math.random()-.5)*r*.8,r*(.5+Math.random()*.6),r*(.3+Math.random()*.5),Math.random()*3,0,7);g.fill()}}
+ const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#eaf3ff');gr.addColorStop(.1,'rgba(234,243,255,0)');gr.addColorStop(.9,'rgba(234,243,255,0)');gr.addColorStop(1,'#eaf3ff');g.fillStyle=gr;g.fillRect(0,0,w,h)});
+const cT=cv(1024,512,(g,w,h)=>{for(let i=0;i<420;i++){g.fillStyle='rgba(255,255,255,'+(.08+Math.random()*.16)+')';g.beginPath();g.ellipse(Math.random()*w,Math.random()*h,10+Math.random()*50,3+Math.random()*10,Math.random()*.6-.3,0,7);g.fill()}});
+const earth=new THREE.Mesh(new THREE.SphereGeometry(ER,96,64),new THREE.MeshLambertMaterial({map:eT})),clouds=new THREE.Mesh(new THREE.SphereGeometry(ER+16,64,48),new THREE.MeshLambertMaterial({map:cT,transparent:true,depthWrite:false}));
+const atm=new THREE.Mesh(new THREE.SphereGeometry(ER*1.035,64,48),new THREE.ShaderMaterial({transparent:true,side:THREE.BackSide,blending:THREE.AdditiveBlending,depthWrite:false,vertexShader:'varying vec3 n;void main(){n=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 n;void main(){float i=pow(max(0.,.72-dot(n,vec3(0.,0.,1.))),3.);gl_FragColor=vec4(.35,.62,1.,1.)*i*1.6;}'}));
+EG.position.copy(EC);EG.rotation.z=Math.PI/2;EG.add(earth,clouds);const atmG=new THREE.Group();atmG.position.copy(EC);atmG.add(atm);SPS.add(atmG);
+const mT2=cv(256,128,(g,w,h)=>{g.fillStyle='#9a9a9a';g.fillRect(0,0,w,h);for(let i=0;i<260;i++){const v=70+Math.random()*110|0;g.fillStyle='rgba('+v+','+v+','+v+',.5)';g.beginPath();g.arc(Math.random()*w,Math.random()*h,1+Math.random()*9,0,7);g.fill()}});
+const moon=new THREE.Mesh(new THREE.SphereGeometry(MR,48,32),new THREE.MeshLambertMaterial({map:mT2}));moon.position.copy(MC);SPS.add(moon);
+const dp=new Float32Array(3000),de=new Float32Array(1000);for(let i=0;i<500;i++){const x=Math.random()*600,y=Math.random()*600,z=Math.random()*600;dp.set([x,y,z,x,y,z],i*6);de[i*2+1]=1}
+const dG=new THREE.BufferGeometry();dG.setAttribute('position',new THREE.BufferAttribute(dp,3));dG.setAttribute('e',new THREE.BufferAttribute(de,1));
+const dM=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{cam:{value:new THREE.Vector3()},vel:{value:new THREE.Vector3()},o:{value:.6}},vertexShader:'uniform vec3 cam,vel;attribute float e;void main(){vec3 p=mod(position-cam+300.,600.)-300.;p-=vel*e;gl_Position=projectionMatrix*viewMatrix*vec4(cam+p,1.);}',fragmentShader:'uniform float o;void main(){gl_FragColor=vec4(.8,.9,1.,o);}'});
+const dust=new THREE.LineSegments(dG,dM);dust.frustumCulled=false;dust.visible=false;SPS.add(dust);
+
+/* flames */
+const flM=new THREE.MeshBasicMaterial({color:0xffa23a,transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
+const mkFl=(r,h,rx)=>{const m=new THREE.Mesh(new THREE.ConeGeometry(r,h,12,1,true),flM);m.rotation.x=rx;m.visible=false;return m};
+const fl1=mkFl(.5,3.4,-Math.PI/2);fl1.position.set(0,.8,-3.8);car.add(fl1);
+/* ===== SPACESHIP (replaces the old rocket) ===== */
+sun.layers.enable(2);hemi.layers.enable(2);
+const GO=1.65,SHIP=new THREE.Group();SHIP.rotation.order='YXZ';SHIP.visible=false;S.add(SHIP);
+const hW=L(0xe6ebf2),hK=L(0x2b3340),hB=L(0x1e88e5),hRd=L(0xe53935),hGl=new THREE.MeshLambertMaterial({color:0x66ccff,emissive:0x113355,transparent:true,opacity:.88}),hWing=new THREE.MeshLambertMaterial({color:0xcfd6df,side:THREE.DoubleSide});
+const zc=g=>{g.rotateX(Math.PI/2);return g};
+mk(zc(new THREE.CylinderGeometry(.9,.8,7,20)),hW,0,0,0,SHIP);
+mk(zc(new THREE.ConeGeometry(.9,3.4,20)),hW,0,0,5.2,SHIP);
+mk(zc(new THREE.CylinderGeometry(.93,.93,.7,20)),hB,0,0,-1.2,SHIP);
+mk(zc(new THREE.CylinderGeometry(.93,.93,.25,20)),hRd,0,0,-2.1,SHIP);
+const ck=mk(new THREE.SphereGeometry(1,16,12),hGl,0,.55,2.4,SHIP);ck.scale.set(.62,.5,1.5);
+const ws=new THREE.Shape();ws.moveTo(.8,-2.2);ws.lineTo(5.4,2.4);ws.lineTo(5.4,3.6);ws.lineTo(.8,3.2);ws.lineTo(.8,-2.2);
+const wgG=new THREE.ExtrudeGeometry(ws,{depth:.16,bevelEnabled:false});wgG.rotateX(-Math.PI/2);
+mk(wgG,hWing,0,-.25,0,SHIP);mk(wgG,hWing,0,-.25,0,SHIP).scale.x=-1;
+[-1,1].forEach(s=>{bx(.14,1.3,1.5,hRd,s*5.4,.45,-3,SHIP);mk(zc(new THREE.CylinderGeometry(.5,.6,2,14)),hK,s*1.7,-.1,-3.2,SHIP)});
+const tf=bx(.16,1.9,1.8,hB,0,1.3,-2.9,SHIP);tf.rotation.x=.35;
+mk(zc(new THREE.CylinderGeometry(.55,.7,1.4,16)),hK,0,0,-3.9,SHIP);
+const plate=new THREE.MeshBasicMaterial({map:cv(256,64,(g,w,h)=>{g.fillStyle='#1e88e5';g.font='bold 40px Arial';g.textAlign='center';g.fillText('BENGALURU-1',w/2,46)}),transparent:true});
+[-1,1].forEach(s=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(3.2,.8),plate);o.position.set(s*.93,.15,-.2);o.rotation.y=s*Math.PI/2;SHIP.add(o)});
+const fMain=mkFl(.55,4,-Math.PI/2);fMain.position.set(0,0,-6.2);SHIP.add(fMain);
+const fSide=[-1,1].map(s=>{const f=mkFl(.4,3,-Math.PI/2);f.position.set(s*1.7,-.1,-5.2);SHIP.add(f);return f});
+const DF=[];[[-1.2,2],[1.2,2],[-1.2,-1.6],[1.2,-1.6]].forEach(p=>{mk(new THREE.CylinderGeometry(.3,.3,.5,10),hK,p[0],-.55,p[1],SHIP);const f=mkFl(.35,2.2,Math.PI);f.position.set(p[0],-1.9,p[1]);SHIP.add(f);DF.push(f)});
+const LEGS=new THREE.Group();LEGS.visible=false;SHIP.add(LEGS);
+[[-1.4,1.9],[1.4,1.9],[-1.4,-2.4],[1.4,-2.4]].forEach(p=>{bx(.14,1.3,.14,hK,p[0],-.95,p[1],LEGS);mk(new THREE.CylinderGeometry(.38,.38,.1,12),hK,p[0],-1.6,p[1],LEGS)});
+const RK={on:false,st:0,t:0,tl:0,rs:0,np:0,ta:0,gy:0,last:0,vy:0};
+SPC.landed=null;SPC.liftT=0;SPC.lift=0;
+const SV=new THREE.Vector3(),vN=new THREE.Vector3(),vD=new THREE.Vector3(),vA=new THREE.Vector3(),qA=new THREE.Quaternion(),tA=new THREE.Vector3(),tB=new THREE.Vector3();
+/* dust puffs for take-off / landing on Earth */
+const puffs=[];for(let i=0;i<36;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(1,6,5),new THREE.MeshBasicMaterial({color:0xe8e8e8,transparent:true,opacity:0,depthWrite:false}));m.visible=false;S.add(m);puffs.push({m,t:9,v:new THREE.Vector3()})}
+let pI=0;const puff=(x,y,z)=>{const p=puffs[pI++%36],a=Math.random()*6.28,s=6+Math.random()*6;p.t=0;p.m.visible=true;p.m.position.set(x,y,z);p.v.set(Math.cos(a)*s,Math.random()*3,Math.sin(a)*s)};
+function puffUp(dt){puffs.forEach(p=>{if(!p.m.visible)return;p.t+=dt;if(p.t>5){p.m.visible=false;return}p.m.position.addScaledVector(p.v,dt);p.v.multiplyScalar(1-dt*.5);p.m.scale.setScalar(1+p.t*1.6);p.m.material.opacity=.3*(1-p.t/5)})}
+
+/* ===== PLANETS ===== */
+const rockTex=(base,dark,light,n,caps)=>cv(512,256,(g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);for(let i=0;i<n;i++){g.fillStyle=Math.random()<.5?dark:light;g.globalAlpha=.25+Math.random()*.35;g.beginPath();g.arc(Math.random()*w,Math.random()*h,1+Math.random()*14,0,7);g.fill()}g.globalAlpha=1;if(caps){g.fillStyle='#f3f6fa';g.fillRect(0,0,w,9);g.fillRect(0,h-9,w,9)}});
+const bandTex=(cols,spot)=>cv(512,256,(g,w,h)=>{let y=0;while(y<h){const bh=6+Math.random()*22;g.fillStyle=cols[Math.floor(Math.random()*cols.length)];g.fillRect(0,y,w,bh+1);y+=bh}g.fillStyle='rgba(255,255,255,.06)';for(let i=0;i<300;i++)g.fillRect(Math.random()*w,Math.random()*h,40+Math.random()*80,2);if(spot){g.fillStyle='#b5482d';g.beginPath();g.ellipse(360,170,26,14,0,0,7);g.fill()}});
+const tileTex=(base,dark,light)=>{const t=cv(512,512,(g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);for(let i=0;i<1800;i++){g.globalAlpha=.15+Math.random()*.3;g.fillStyle=Math.random()<.5?dark:light;g.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*4,1+Math.random()*4)}
+ for(let i=0;i<22;i++){const x=Math.random()*w,y=Math.random()*h,r=10+Math.random()*50;for(const dx of[-w,0,w])for(const dy of[-h,0,h]){const gr=g.createRadialGradient(x+dx,y+dy,r*.2,x+dx,y+dy,r);gr.addColorStop(0,dark);gr.addColorStop(.8,base);gr.addColorStop(.92,light);gr.addColorStop(1,base);g.globalAlpha=.5;g.fillStyle=gr;g.beginPath();g.arc(x+dx,y+dy,r,0,7);g.fill()}}g.globalAlpha=1});t.repeat.set(100,50);return t};
+const PLN=[];
+PLN.push({name:'Moon',c:MC,r:MR,rocky:true,tile:tileTex('#8c8c8c','#5d5d5d','#c4c4c4')});
+function addPlanet(name,x,y,z,r,o){const m=new THREE.Mesh(new THREE.SphereGeometry(r,72,48),new THREE.MeshLambertMaterial({map:o.tex}));m.position.set(x,y,z);SPS.add(m);
+ if(o.ring){const rt=cv(512,512,(g,w,h)=>{const cols=['rgba(210,190,150,.85)','rgba(170,150,115,.7)','rgba(225,205,165,.9)','rgba(120,105,85,.4)'];for(let rr=256;rr>150;rr-=3){g.strokeStyle=cols[Math.floor(Math.random()*4)];g.lineWidth=3.5;g.beginPath();g.arc(256,256,rr,0,7);g.stroke()}});rt.wrapS=rt.wrapT=THREE.ClampToEdgeWrapping;
+  const rm=new THREE.Mesh(new THREE.RingGeometry(r*1.26,r*2.12,96),new THREE.MeshBasicMaterial({map:rt,transparent:true,side:THREE.DoubleSide,depthWrite:false}));rm.position.set(x,y,z);rm.rotation.x=-Math.PI/2+.45;SPS.add(rm)}
+ PLN.push({name,c:new THREE.Vector3(x,y,z),r,rocky:!o.gas,gas:!!o.gas,tile:o.tile})}
+addPlanet('Mercury',-95000,12000,-60000,1500,{tex:rockTex('#7d736b','#4f4842','#b0a79d',380),tile:tileTex('#7a6f66','#4a423c','#a89e94')});
+addPlanet('Venus',-160000,-10000,140000,3000,{tex:rockTex('#d4a95a','#a8741f','#f0d08a',300),tile:tileTex('#a9772e','#6f4a15','#d9a85a')});
+addPlanet('Mars',190000,30000,170000,2600,{tex:rockTex('#b5532f','#7d3320','#d98a5a',420,1),tile:tileTex('#a4502c','#6a2c17','#d38455')});
+addPlanet('Jupiter',-300000,40000,-330000,14000,{gas:1,tex:bandTex(['#d9b08c','#b5835a','#e8d2b0','#a86f4a','#c9a27a'],1)});
+addPlanet('Saturn',420000,-20000,-380000,11000,{gas:1,ring:1,tex:bandTex(['#e8d49a','#d4b978','#f2e3b5','#c9aa68'],0)});
+PLN.push({name:'Earth',c:EC,r:ER,rocky:false,earth:true});
+const TL=['Moon','Mercury','Venus','Mars','Jupiter','Saturn','Earth'].map(n=>PLN.find(p=>p.name==n));let TI=0;
+/* detailed ground sphere that appears when you are close to a rocky planet */
+const terrain=new THREE.Mesh(new THREE.SphereGeometry(1,256,128),new THREE.MeshLambertMaterial({color:0xffffff}));terrain.visible=false;terrain.frustumCulled=false;terrain.layers.set(2);S.add(terrain);
+/* target marker on the screen */
+const tgtEl=document.createElement('div');tgtEl.style.cssText='position:absolute;display:none;pointer-events:none;color:#7fe8ff;font:700 13px "Trebuchet MS",Verdana,sans-serif;text-shadow:0 2px 5px #000;text-align:center;transform:translate(-50%,-50%);white-space:nowrap';$('hud').appendChild(tgtEl);
+const fmtD=d=>d>=1000?(d/1000).toFixed(1)+' km':Math.round(d)+' m';
+function navHud(){const T=TL[TI];tA.copy(T.c);const dist=tA.distanceTo(C.position)-T.r;C.getWorldDirection(tB);const fr=tA.clone().sub(C.position).dot(tB)>0;tA.project(C);let x=tA.x,y=tA.y;if(!fr){x=-x;y=-y}
+ if(!fr||Math.abs(x)>.92||Math.abs(y)>.88){const m=Math.max(Math.abs(x),Math.abs(y),1e-4);x=x/m*.92;y=y/m*.85}
+ tgtEl.style.left=((x+1)/2*innerWidth)+'px';tgtEl.style.top=((1-y)/2*innerHeight)+'px';tgtEl.style.display='block';tgtEl.innerHTML='◎ '+T.name+'<br>'+fmtD(Math.max(0,dist))+(fr?'':' (behind you)')}
+
+/* ===== STATE / TRANSFORM ===== */
+const hudTick=dt=>{if(msgT>0){msgT-=dt;if(msgT<=0)$('msg').style.opacity=0}};
+const envFog=()=>{S.fog.near=120+Math.max(0,P.y)*.8;S.fog.far=760+Math.max(0,P.y)*2.5};
+const nbFill=document.querySelector('#nb i');
+function resetVeh(){RK.on=false;RK.st=0;RK.np=0;RK.ta=0;RK.rs=0;SPC.on=false;SPC.landed=null;SPC.liftT=0;SPC.lift=0;SV.set(0,0,0);SHIP.visible=false;LEGS.visible=false;terrain.visible=false;car.visible=!BK;car.scale.setScalar(1);C.up.set(0,1,0);puffs.forEach(p=>p.m.visible=false);fl1.visible=false;tgtEl.style.display='none';nbFill.style.width='100%';uEl.textContent='km/h'}
+function toggleShip(){
+ if(W||SPC.on){say(SPC.on?'You are in space - T = return to Earth':'Get back in the car first');return}
+ if(RK.on){if(RK.st==0){RK.on=false;SHIP.visible=false;LEGS.visible=false;car.visible=true;say('Spaceship transformed back to car')}else say('Spaceship is in flight - land first');return}
+ if(BK){say('Press V to switch to the car first');return}
+ if(FL||!P.ground||Math.abs(P.sp)>3){say('Land and stop the car first, then press S+R');return}
+ RK.on=true;RK.st=0;RK.np=0;P.sp=0;car.visible=false;SHIP.visible=true;LEGS.visible=true;SHIP.position.set(P.x,P.y+GO,P.z);SHIP.rotation.set(0,P.h,0);say('SPACESHIP ready - press Space to launch');}
+const launch=()=>{if(RK.on&&RK.st==0&&!SPC.on){RK.st=1;RK.t=0;RK.last=9}};
+function toOrbit(){const sT=Math.sin(RK.ta);vF.set(Math.sin(P.h)*sT,Math.cos(RK.ta),Math.cos(P.h)*sT).normalize();mT.lookAt(vF,vT.set(0,0,0),vU.set(0,1,0));SQ.setFromRotationMatrix(mT);
+ SV.copy(vF).multiplyScalar(150);SPC.on=true;SPC.warp=0;SPC.landed=null;SPC.liftT=0;SPC.off.copy(C.position).sub(vP.set(P.x,P.y,P.z));LEGS.visible=false;puffs.forEach(p=>p.m.visible=false);
+ say('ZERO GRAVITY!  Shift = HYPERDRIVE  •  Tab = pick planet  •  G = aim at it')}
+function enterSpace(){FL=false;RK.on=true;RK.st=3;car.visible=false;bike.visible=false;SHIP.visible=true;LEGS.visible=false;const f=Math.atan2(P.vy,Math.max(1,P.sp));SQ.setFromEuler(eU.set(-f,P.h,0,'YXZ'));
+ SV.set(Math.sin(P.h)*Math.cos(f),Math.sin(f),Math.cos(P.h)*Math.cos(f)).multiplyScalar(Math.max(150,Math.hypot(P.sp,P.vy)));SPC.on=true;SPC.warp=0;SPC.landed=null;SPC.liftT=0;SPC.off.copy(C.position).sub(vP.set(P.x,P.y,P.z));say('Your car became a SPACESHIP!  Shift = HYPERDRIVE')}
+function reenter(){SPC.on=false;SPC.landed=null;terrain.visible=false;vF.set(0,0,1).applyQuaternion(SQ);P.h=Math.atan2(vF.x,vF.z);P.x=Math.max(-600,Math.min(600,P.x));P.z=Math.max(-600,Math.min(600,P.z));P.y=5600;P.sp=0;P.vy=0;P.pitch=0;P.ground=false;FL=false;
+ RK.on=true;RK.st=3;RK.vy=0;SHIP.visible=true;LEGS.visible=false;C.up.set(0,1,0);camH=P.h;tgtEl.style.display='none';nbFill.style.width='100%';uEl.textContent='km/h';say('Re-entering Earth - A/D steer, W/S glide, Shift faster')}
+
+/* ===== ATMOSPHERE: launch, ascent, descent ===== */
+function atmCam(dt,dist,h,lh){camH+=(((P.h-camH+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI)*Math.min(1,dt*3);C.position.set(P.x-Math.sin(camH)*dist,P.y+h,P.z-Math.cos(camH)*dist);C.lookAt(P.x,P.y+lh,P.z)}
+function rocketStep(dt){
+ const st=(K.KeyA||K.ArrowLeft?1:0)-(K.KeyD||K.ArrowRight?1:0),th=(K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0),bo=(K.ShiftLeft||K.ShiftRight)?1:0;let dwn=0,rear=0,gy=RK.gy;
+ tgtEl.style.display='none';
+ if(RK.st==1){RK.t+=dt;const c=Math.ceil(3-RK.t);if(c!=RK.last){RK.last=c;if(c>0)say('T-'+c)}dwn=RK.t/3*.7;rear=.2;if(RK.t>=3){RK.st=2;RK.tl=0;RK.rs=0;RK.np=0;RK.ta=0;RK.gy=P.y;say('LIFT OFF!  Shift = boost')}}
+ if(RK.st==2){const tl=(RK.tl+=dt),b=bo?2.2:1;
+  RK.rs+=(70+tl*14)*b*dt*Math.min(1,tl/1.2);RK.rs=Math.min(RK.rs,(tl<2.5?40:560)*b);
+  P.h+=st*.5*dt*Math.min(1,tl/2);
+  RK.ta+=((tl<3?0:Math.min(.85,(tl-3)*.08))-RK.ta)*Math.min(1,dt*2);
+  RK.np+=((tl<1?0:Math.PI/2-RK.ta)-RK.np)*Math.min(1,dt*1.5);
+  const sT=Math.sin(RK.ta);P.x+=Math.sin(P.h)*sT*RK.rs*dt;P.z+=Math.cos(P.h)*sT*RK.rs*dt;P.y+=Math.cos(RK.ta)*RK.rs*dt;
+  dwn=tl<4?1:Math.max(0,1-(tl-4)/2);rear=tl>1.2?1:.5;
+  if(P.y>=6000){toOrbit();return}}
+ if(RK.st==3){P.h+=st*.7*dt;P.sp+=(th*45-P.sp*.9)*dt;P.sp=Math.max(-25,Math.min(70,P.sp));
+  P.x+=Math.sin(P.h)*P.sp*dt;P.z+=Math.cos(P.h)*P.sp*dt;
+  gy=gh(P.x,P.z,P.y);const hgt=P.y-gy;RK.vy=Math.min(bo?900:480,4+hgt*.25);P.y-=RK.vy*dt;
+  dwn=hgt<2200?Math.min(1,(2200-hgt)/1200):0;rear=th>0?.6:0;
+  if(P.y<=gy){P.y=gy;RK.st=0;P.sp=0;RK.vy=0;P.pitch=0;say('Touchdown!  Space = launch again  •  S+R = back to car')}}
+ const sh=RK.st==1?dwn*.08:0;
+ SHIP.position.set(P.x+(Math.random()-.5)*sh,P.y+GO,P.z+(Math.random()-.5)*sh);
+ SHIP.rotation.set(RK.st==3?.1*th:-RK.np,P.h,RK.st==2?-st*.25:0);
+ LEGS.visible=RK.st<2||(RK.st==2&&RK.tl<3)||(RK.st==3&&P.y-gy<700);
+ const fs=()=>.8+Math.random()*.5;
+ fMain.visible=rear>0;fMain.scale.set(1,Math.max(.05,rear)*fs(),1);fSide.forEach(f=>{f.visible=rear>0;f.scale.set(1,Math.max(.05,rear)*fs()*.8,1)});
+ DF.forEach(f=>{f.visible=dwn>0;f.scale.set(1,Math.max(.05,dwn)*fs(),1)});
+ if(dwn>0&&P.y-gy<120&&Math.random()<dt*25)puff(P.x+(Math.random()-.5)*5,gy+1,P.z+(Math.random()-.5)*5);
+ puffUp(dt);if(P.y<600){updateTraffic(dt);updateAmbient(dt)}
+ if(RK.st==2){const cN=Math.cos(RK.np),nx=cN*Math.sin(P.h),ny=Math.sin(RK.np),nz=cN*Math.cos(P.h),k=Math.min(1,dt*6);
+  C.position.x+=(P.x-nx*26-C.position.x)*k;C.position.y+=(Math.max(P.y-ny*26+5,gy+2)-C.position.y)*k;C.position.z+=(P.z-nz*26-C.position.z)*k;C.lookAt(P.x+nx*8,P.y+ny*8,P.z+nz*8)}
+ else atmCam(dt,RK.st==3?24:20,RK.st==3?9:7,2);
+ C.fov+=(62-C.fov)*Math.min(1,dt*3);C.updateProjectionMatrix();envFog();sunFollow();
+ tx(uEl,'km/h');tx($('kmh'),Math.round(RK.st==2?RK.rs*3.6:RK.st==3?RK.vy*3.6:0));
+ tx($('alt'),RK.st==0?'SPACESHIP • Space = launch':RK.st==1?'IGNITION SEQUENCE':RK.st==2?'ALT '+(P.y/1000).toFixed(2)+' km • Shift = boost':'DESCENT • '+Math.round(P.y-gy)+' m • A/D steer, W/S glide');
+ nbFill.style.width='100%';
+ if(AC){const pw=Math.max(dwn,rear);eng.frequency.setTargetAtTime(pw?28+pw*40:20,AC.currentTime,.1);horn.gain.setTargetAtTime(0,AC.currentTime,.05)}hudTick(dt);locHud()}
+
+/* ===== SPACE: zero gravity flight, hyperdrive, planets ===== */
+function spaceStep(dt){
+ const thr=(K.KeyW?1:0)-(K.KeyS?1:0),pi=(K.ArrowUp?1:0)-(K.ArrowDown?1:0),ya=(K.KeyA||K.ArrowLeft?1:0)-(K.KeyD||K.ArrowRight?1:0),ro=(K.KeyQ?1:0)-(K.KeyE?1:0),brk=!!K.Space,hyp=(K.ShiftLeft||K.ShiftRight)&&!brk;
+ vP.set(P.x,P.y,P.z);let nb=null,nd=1e12;for(const p of PLN){const d=vP.distanceTo(p.c)-p.r;if(d<nd){nd=d;nb=p}}
+ let LD=SPC.landed;
+ if(LD){
+  vN.copy(vP).sub(LD.c).normalize();SQ.premultiply(qA.setFromAxisAngle(vN,ya*dt));vU.set(0,1,0).applyQuaternion(SQ);SQ.premultiply(qA.setFromUnitVectors(vU,vN)).normalize();
+  vP.copy(vN).multiplyScalar(LD.r+GO).add(LD.c);P.x=vP.x;P.y=vP.y;P.z=vP.z;SV.set(0,0,0);SPC.warp=0;
+  if(SPC.lift){SPC.lift=0;SPC.landed=LD=null;SPC.liftT=2.5;vF.set(0,0,1).applyQuaternion(SQ);vD.copy(vF).multiplyScalar(.6).addScaledVector(vN,.8).normalize();mT.lookAt(vD,vT.set(0,0,0),vN);SQ.setFromRotationMatrix(mT);SV.copy(vN).multiplyScalar(14);say('Lift-off!')}
+ }
+ if(!LD){
+  SQ.multiply(qT.setFromEuler(eU.set(-pi*1.1*dt,ya*dt,ro*1.3*dt,'XYZ'))).normalize();
+  vF.set(0,0,1).applyQuaternion(SQ);
+  if(K.KeyG){vD.copy(TL[TI].c).sub(vP).normalize();qA.setFromUnitVectors(vF,vD);qT.identity().slerp(qA,Math.min(1,dt*2.5));SQ.premultiply(qT).normalize();vF.set(0,0,1).applyQuaternion(SQ)}
+  if(thr)SV.addScaledVector(vF,thr*(thr>0?170:90)*dt);
+  let sl=SV.length();if(sl>450){SV.multiplyScalar(450/sl);sl=450}
+  if(brk)SV.multiplyScalar(Math.exp(-3*dt));else if(!thr&&!hyp)SV.multiplyScalar(1-.03*dt);
+  if(hyp){vA.copy(vF).multiplyScalar(Math.max(SV.length(),250));SV.lerp(vA,1-Math.exp(-dt*3))}
+  SPC.warp+=((hyp?60:0)-SPC.warp)*Math.min(1,dt*(hyp?.9:(brk?8:3)));
+  /* landing assist: speed limit shrinks near planets, mild gravity close to the ground */
+  if(nd<40000&&nb){const lim=(nb.gas?30:8)+Math.max(0,nd)*.9;sl=SV.length();const mw=Math.max(0,lim/Math.max(1,sl)-1);if(SPC.warp>mw)SPC.warp=mw;sl=SV.length();if(sl>lim)SV.multiplyScalar(lim/sl);
+   if(nb.rocky&&nd<400&&SPC.liftT<=0){vN.copy(vP).sub(nb.c).normalize();const rv=SV.dot(vN);vA.copy(vN).multiplyScalar(rv);vD.copy(SV).sub(vA);
+    if(!SPC.hint){SPC.hint=1;say('Hold SPACE to land on '+nb.name)}
+    if(brk){vD.multiplyScalar(Math.exp(-2.5*dt));SV.copy(vD).addScaledVector(vN,rv+(-(3+Math.max(0,nd)*.4)-rv)*Math.min(1,dt*3))}
+    else{SV.addScaledVector(vN,-5*dt*(1-Math.max(0,nd)/400));if(nd<150&&!thr){vD.multiplyScalar(Math.exp(-.6*dt));SV.copy(vD).addScaledVector(vN,SV.dot(vN))}}}
+   else if(nd>1000)SPC.hint=0}
+  const mul=1+SPC.warp;P.x+=SV.x*mul*dt;P.y+=SV.y*mul*dt;P.z+=SV.z*mul*dt;vP.set(P.x,P.y,P.z);
+  SPC.liftT=Math.max(0,SPC.liftT-dt);
+  for(const p of PLN){vN.copy(vP).sub(p.c);const dist=vN.length(),d=dist-p.r;vN.divideScalar(dist);
+   if(p.earth){if(d<5700){reenter();return}continue}
+   if(p.gas){if(d<150){vP.copy(vN).multiplyScalar(p.r+150).add(p.c);P.x=vP.x;P.y=vP.y;P.z=vP.z;SV.multiplyScalar(-.3);SPC.warp=0;say(p.name+' is a gas giant - no surface to land on')}continue}
+   if(d<250&&d>=GO){vU.set(0,1,0).applyQuaternion(SQ);qA.setFromUnitVectors(vU,vN);qT.identity().slerp(qA,1-Math.exp(-dt*1.6*(1-d/250)));SQ.premultiply(qT).normalize()}
+   if(d<GO&&SPC.liftT<=0){SPC.landed=LD=p;SPC.lift=0;SV.set(0,0,0);SPC.warp=0;vP.copy(vN).multiplyScalar(p.r+GO).add(p.c);P.x=vP.x;P.y=vP.y;P.z=vP.z;say('Touchdown on '+p.name.toUpperCase()+'!  W / Space = lift off');break}
+   if(d<GO&&SPC.liftT>0){vP.copy(vN).multiplyScalar(p.r+GO).add(p.c);P.x=vP.x;P.y=vP.y;P.z=vP.z}}
+ }
+ SHIP.position.set(P.x,P.y,P.z);SHIP.quaternion.copy(SQ);SHIP.scale.setScalar(1);
+ vF.set(0,0,1).applyQuaternion(SQ);
+ const mul2=1+SPC.warp,v=SV.length()*mul2,eng_=!LD&&(thr>0||SPC.warp>2||hyp),fs=()=>(.8+Math.random()*.5)*(1+SPC.warp*.06);
+ fMain.visible=eng_;fSide.forEach(f=>f.visible=eng_);if(eng_){fMain.scale.set(1,fs(),1);fSide.forEach(f=>f.scale.set(1,fs()*.8,1))}
+ const near=nb&&nb.rocky&&nd<300;LEGS.visible=!!LD||near;const dn=!LD&&near&&nd<120;DF.forEach(f=>{f.visible=dn;if(dn)f.scale.set(1,Math.min(1,nd/120)*fs()*.7+.2,1)});
+ vU.set(0,1,0).applyQuaternion(SQ);const dd=22;vT.copy(vF).multiplyScalar(-dd).addScaledVector(vU,dd*.28);SPC.off.lerp(vT,1-Math.exp(-dt*5));
+ C.position.set(P.x,P.y,P.z).add(SPC.off);
+ for(const p of PLN){if(!p.rocky)continue;vN.copy(C.position).sub(p.c);const l=vN.length();if(l<p.r+3)C.position.copy(vN.multiplyScalar((p.r+3)/l)).add(p.c)}
+ C.up.lerp(vU,1-Math.exp(-dt*5)).normalize();C.lookAt(P.x+vF.x*5,P.y+vF.y*5,P.z+vF.z*5);
+ C.fov+=((62+SPC.warp*.6)-C.fov)*Math.min(1,dt*3);C.updateProjectionMatrix();
+ const tp=nb&&nb.rocky&&nd<9000?nb:null;if(tp){terrain.visible=true;terrain.position.copy(tp.c);terrain.scale.setScalar(tp.r);if(terrain.material.map!==tp.tile){terrain.material.map=tp.tile;terrain.material.needsUpdate=true}}else terrain.visible=false;
+ S.fog.near=1500;S.fog.far=30000;
+ dM.uniforms.vel.value.copy(SV).setLength(Math.min(90,v*.03));sunFollow();puffUp(dt);
+ if(v>=1000){tx(uEl,'km/s');tx($('kmh'),(v/1000).toFixed(1))}else{tx(uEl,'m/s');tx($('kmh'),Math.round(v))}
+ tx($('alt'),LD?'LANDED ON '+LD.name.toUpperCase()+' • W / Space = lift off':nb.name.toUpperCase()+' • '+fmtD(Math.max(0,nd))+(SPC.warp>5?' • HYPERDRIVE':''));
+ nbFill.style.width=(SPC.warp/60*100)+'%';navHud();
+ if(AC){eng.frequency.setTargetAtTime(LD?20:45+Math.abs(thr)*25+SPC.warp,AC.currentTime,.1);horn.gain.setTargetAtTime(0,AC.currentTime,.05)}hudTick(dt);locHud()}
+/* multi-pass renderer: backdrop -> world -> planet ground -> ship, each with its own depth range */
+function draw(){const a=SPC.on?1:Math.min(1,Math.max(0,(P.y-1500)/4500)),hi=SPC.on||P.y>1400;
+ skyCol.copy(skyBase).lerp(BLACK,Math.pow(a,.6));R.setClearColor(skyCol);S.fog.color.copy(skyCol);
+ sun.intensity=(night?.12:1)*(1-a)+1.5*a;hemi.intensity=(night?.25:.7)*(1-a)+.18*a;R.clear();
+ if(!hi){R.shadowMap.autoUpdate=true;C.layers.enableAll();C.near=.5;C.far=1200+Math.max(0,P.y)*3;C.updateProjectionMatrix();R.render(S,C);return}
+ if(a>0){camSP.position.copy(C.position);camSP.quaternion.copy(C.quaternion);camSP.fov=C.fov;camSP.aspect=C.aspect;camSP.updateProjectionMatrix();BG.position.copy(C.position);
+  starM.opacity=Math.max(0,(a-.3)/.7);clouds.rotation.y+=.0002;dM.uniforms.cam.value.copy(C.position);dust.visible=SPC.on&&!SPC.landed;R.render(SPS,camSP);R.clearDepth()}
+ R.shadowMap.autoUpdate=false;
+ if(!SPC.on&&P.y<5800){C.layers.set(0);C.near=Math.max(.5,P.y*.5);C.far=1200+P.y*3;C.updateProjectionMatrix();R.render(S,C);R.clearDepth()}
+ if(SPC.on&&terrain.visible){C.layers.set(2);C.near=1;C.far=60000;C.updateProjectionMatrix();R.render(S,C);R.clearDepth()}
+ C.layers.set(1);C.near=.3;C.far=500;C.updateProjectionMatrix();R.render(S,C)}
+addEventListener('keydown',e=>{if(e.code=='Tab')e.preventDefault();if(e.repeat)return;
+ if(e.code=='Space'&&!mapOn&&$('ov').style.display=='none'){launch();if(SPC.on&&SPC.landed)SPC.lift=1}
+ if(e.code=='KeyW'&&SPC.on&&SPC.landed)SPC.lift=1;
+ if(e.code=='Tab'&&SPC.on){TI=(TI+1)%TL.length;say('Target: '+TL[TI].name+'  (G = aim, Shift = hyperdrive)')}
+ if(e.code=='KeyT'&&SPC.on){say('Returning to Earth...');reenter()}});
+/* vehicles live on layer 1 so they get their own depth range and never vanish at altitude */
+[car,bike,SHIP].forEach(o=>o.traverse(c=>c.layers.set(1)));puffs.forEach(p=>p.m.layers.set(1));
+
+/* ===== ADDON: ENDLESS INDIA + WORLD (procedural chunks, named streets, fast-travel) ===== */
+(()=>{
+const KD=2500,CK=400,RW=12; // 2500 game-units per degree (1 unit ~ 44 m), chunk size 400, road width 12
+const sp=s=>s.split('|');
+const PO={
+blr:sp('Hosur Road|Tumakuru Road|Old Madras Road|Hennur Main Road|Bellary Road|Mysuru Road|Kanakapura Road|Sarjapur Road|Whitefield Main Road|Bannerghatta Road|Magadi Road|Old Airport Road|Hebbal Ring Road|Nagawara Main Road|Yelahanka Road'),
+mys:sp('Sayyaji Rao Road|Irwin Road|Ashoka Road|Kalidasa Road|Chamaraja Double Road|Hunsur Road|Vinoba Road|Devaraja Urs Road|Bannimantap Road|Nazarbad Main Road|Palace Road|Gokulam Main Road|Vijayanagar Road|Dhanvantri Road|JLB Road|Lashkar Mohalla Road|Bengaluru–Mysuru Road|KRS Road'),
+ka:sp('MG Road|Station Road|Gandhi Bazaar Road|Temple Road|Nehru Road|Market Road|Kuvempu Road|Basaveshwara Road|Bazaar Street|Court Road|Sri Krishna Road|Vidyanagar Main Road|Ambedkar Road|Tipu Sultan Road|Rani Chennamma Road|Beach Road'),
+tn:sp('Anna Salai|Mount Road|Gandhi Road|Bazaar Street|Temple Car Street|Nehru Street|Kamaraj Salai|Big Bazaar Street|Race Course Road|East Mada Street|West Masi Street|Periyar Road|Rajaji Salai|Kodambakkam High Road|Nungambakkam High Road|East Coast Road'),
+kl:sp('MG Road|Marine Drive|Broadway|Station Road|Temple Road|Beach Road|Kaloor Road|Jos Junction Road|Kowdiar Road|Pattom Road|SA Road|Banerji Road|Palayam Road|Church Road'),
+ap:sp('Tank Bund Road|Banjara Hills Road|Jubilee Hills Road|MG Road|Station Road|Begumpet Road|Abids Road|Beach Road|Dwaraka Nagar Road|Gandhi Road|RTC X Roads|Secunderabad Road|Nehru Road|Tirumala Bypass Road'),
+mh:sp('Marine Drive|Linking Road|SV Road|Mahatma Gandhi Road|FC Road|JM Road|Laxmi Road|Station Road|Link Road|Dr Ambedkar Road|Tilak Road|Nehru Road|Shivaji Road|Bund Garden Road|Pedder Road'),
+gj:sp('CG Road|Ashram Road|SG Highway|Station Road|Relief Road|Gandhi Road|Law Garden Road|Sardar Patel Road|MG Road|Ring Road'),
+rj:sp('MI Road|Hawa Mahal Road|Johari Bazaar|Station Road|Amer Road|Nehru Bazaar|Tripolia Bazaar|Bapu Bazaar|City Palace Road|Gandhi Road|Sardar Patel Marg|Lake Palace Road|Fatehpura Road'),
+dl:sp('Rajpath|Janpath|Chandni Chowk Road|Mathura Road|Ring Road|Lodhi Road|Aurangzeb Road|Tughlak Road|Akbar Road|Kasturba Gandhi Marg|Barakhamba Road|Sansad Marg|Shahjahan Road|Vikas Marg|Nehru Place Road'),
+up:sp('Mall Road|Hazratganj Road|Station Road|Ghat Road|Godowlia Road|MG Road|Civil Lines Road|Taj Road|Fatehabad Road|Kutchery Road|Nehru Road|Cantt Road|Lanka Road|Sigra Road'),
+pb:sp('Mall Road|GT Road|Lawrence Road|Sector 17 Road|Madhya Marg|Dakshin Marg|Jawahar Lal Nehru Road|Hall Bazaar|Queens Road|Ring Road|Ranjit Avenue Road'),
+hp:sp('Mall Road|The Ridge Road|Lower Bazaar|Cart Road|Old Manali Road|Circular Road|Lakkar Bazaar|Chhota Shimla Road|Victory Tunnel Road|Hadimba Temple Road|Naggar Road'),
+jk:sp('Boulevard Road|Lal Chowk Road|Residency Road|Dal Gate Road|Maulana Azad Road|Zero Bridge Road|Leh–Manali Highway|Fort Road|Main Bazaar Road|Changspa Road|Airport Road'),
+uk:sp('Rajpur Road|Chakrata Road|Haridwar Road|Mall Road|Gandhi Road|Ballupur Road|EC Road|Subhash Road|Laxman Jhula Road|Ram Jhula Road|Tapovan Road|Badrinath Road|Kedarnath Marg|Library Road|Tallital Road|Mallital Road|Sahastradhara Road|Lakkhi Bagh Road|Clock Tower Road|Paltan Bazaar Road|Har Ki Pauri Road|Bhimgoda Road'),
+od:sp('Janpath|Cuttack–Puri Road|Lewis Road|Sachivalaya Marg|Bidyut Marg|Kalpana Square Road|Rajpath|Jaydev Vihar Road|Nandankanan Road|Grand Road|Swargadwar Road|Marine Drive Road|Chandrabhaga Road|Badadanda|Buxi Bazaar Road|Link Road|Station Road|Ravenshaw Road|Cantonment Road|Master Canteen Road|Lingaraj Temple Road|Sambalpur–Burla Road|Chilika Road'),
+as:sp('GS Road|AT Road|Zoo Road|Dispur Last Gate Road|Paltan Bazaar Road|RG Baruah Road|Bharalumukh Road|Beltola Road|Christian Basti Road|Lakhtokia Road|Ulubari Road|Fancy Bazaar Road|AK Azad Road|Kaziranga National Highway|Jorhat–Teok Road|Mancotta Road|Assam Trunk Road|Station Road|Mission Road|Chandmari Road|Rehabari Road|Ganeshguri Road|Hatigaon Road'),
+ne:sp('Police Bazaar Road|GS Road|Lakadong Road|MG Marg|Tibet Road|Nehru Road|Khwairamband Bazaar Road|Mission Compound Road|Station Road|Bazaar Road|Main Road|Hospital Road|Tourist Lodge Road'),
+wb:sp('Park Street|Chowringhee Road|Rashbehari Avenue|Jawaharlal Nehru Road|Strand Road|Brabourne Road|College Street|Shakespeare Sarani|AJC Bose Road|Netaji Subhas Road|Camac Street|Hill Cart Road|Mall Road|Rabindra Sarani|Gariahat Road|Salt Lake Sector V Road'),
+bh:sp('Station Road|Ashok Rajpath|Fraser Road|Boring Road|Main Road|MG Road|New Market Road|Hospital Road|Court Road|Bazaar Road|Gandhi Maidan Road|VIP Road|Link Road|Ring Road|Nehru Road'),
+np:sp('Durbar Marg|New Road|Lazimpat Road|Thamel Marg|Kantipath|Ring Road|Pulchowk Road|Jawalakhel Road|Maitighar Road|Lakeside Road|Norzin Lam|Chang Lam'),
+lk:sp('Galle Road|Duplication Road|Baseline Road|Marine Drive|Union Place|Havelock Road|Beach Road|Ocean Drive|Temple Road'),
+bd:sp('Mirpur Road|Gulshan Avenue|Airport Road|Mymensingh Road|Bijoy Sarani|Kazi Nazrul Islam Avenue|Dhanmondi Road|Station Road'),
+pk:sp('Mall Road|Jinnah Avenue|Shahrah-e-Faisal|Canal Road|Constitution Avenue|Murree Road|Clifton Road|Bazaar Road|Kabul River Road'),
+gb:sp('High Street|Station Road|Victoria Road|Church Lane|Kings Road|Queens Road|Park Lane|Oxford Street|Mill Lane|London Road|Bridge Street|Abbey Road|Regent Street|Royal Mile'),
+fr:sp('Rue de la Paix|Avenue des Champs-Élysées|Boulevard Saint-Germain|Rue de Rivoli|Rue Victor Hugo|Avenue Foch|Rue du Faubourg|Place de la République|Boulevard Haussmann|Rue de Lyon'),
+de:sp('Hauptstraße|Bahnhofstraße|Berliner Straße|Goethestraße|Schillerstraße|Friedrichstraße|Gartenstraße|Kirchstraße|Unter den Linden|Maximilianstraße'),
+es:sp('Calle Mayor|Avenida de la Constitución|Gran Vía|Paseo del Prado|Calle del Sol|Calle Real|Rúa Augusta|La Rambla|Passeig de Gràcia|Calle de Alcalá'),
+it:sp('Via Roma|Via Garibaldi|Corso Vittorio Emanuele|Via Dante|Via Mazzini|Via del Corso|Via Appia|Via Montenapoleone|Corso Italia'),
+eu:sp('Main Street|Kerkstraat|Kungsgatan|Karlova|Vodičkova|Ermou Street|Bahnhofstrasse|Rue du Lac|Stationsweg|Storgata|Laugavegur|Khreshchatyk Street|Marktplatz'),
+ru:sp('Tverskaya Street|Nevsky Prospect|Lenin Avenue|Arbat Street|Sadovaya Street|Kutuzovsky Prospekt|Leningradsky Prospekt|Mira Avenue'),
+tr:sp('İstiklal Caddesi|Atatürk Bulvarı|Divan Yolu|Bağdat Caddesi|Cumhuriyet Caddesi|Barbaros Bulvarı|Galata Sokağı'),
+ar:sp('Sheikh Zayed Road|Corniche Road|Al Maktoum Street|King Fahd Road|Al Khaleej Road|Airport Road|Tahrir Street|Nile Corniche|Mohammed V Avenue|Jemaa el-Fnaa Road|Olaya Street|Azadi Street'),
+af:sp('Nelson Mandela Avenue|Independence Avenue|Kenyatta Avenue|Liberation Road|Church Street|Cairo Road|Adetokunbo Ademola Street|Long Street|Oxford Road|Haile Selassie Avenue|Ring Road|Julius Nyerere Road'),
+jp:sp('Chūō-dōri|Ginza Street|Sakura-dōri|Station Avenue|Meiji-dōri|Aoyama-dōri|Yasukuni-dōri|Midōsuji|Omotesandō|Harajuku Street'),
+kr:sp('Gangnam-daero|Teheran-ro|Sejong-daero|Jongno|Itaewon-ro|Dongho-ro|Eulji-ro|Hangang-daero'),
+cn:sp('Chang’an Avenue|Nanjing Road|Zhongshan Road|Renmin Road|Jiefang Road|Huaihai Road|Binjiang Avenue|Nathan Road|Queen’s Road|Zhongxiao East Road|Wangfujing Street'),
+sea:sp('Jalan Sultan|Sukhumvit Road|Orchard Road|Jalan Thamrin|Rizal Avenue|Nguyen Hue Street|Jalan Bukit Bintang|Silom Road|Marina Boulevard|Dong Khoi Street|Hoan Kiem Road|Ayala Avenue'),
+au:sp('George Street|Collins Street|Pitt Street|Elizabeth Street|Swanston Street|Hay Street|Flinders Street|Queen Street|Lambton Quay|Queen Elizabeth Drive|Bondi Road'),
+us:sp('Main Street|Broadway|Elm Street|Oak Avenue|Park Avenue|Washington Street|Lincoln Avenue|Maple Drive|Highland Avenue|Sunset Boulevard|Lake Shore Drive|5th Avenue|Madison Avenue|Market Street|Michigan Avenue|Yonge Street|Granville Street|Peachtree Street|Las Vegas Boulevard|Bourbon Street'),
+la:sp('Avenida 9 de Julio|Calle Real|Avenida Libertador|Avenida Reforma|Paseo de la Reforma|Calle Obispo|Avenida Bolívar|Carrera Séptima|Avenida Arequipa|Calle del Sol|Avenida Providencia'),
+br:sp('Avenida Paulista|Rua Augusta|Avenida Brasil|Avenida Atlântica|Rua Oscar Freire|Avenida Rio Branco|Rua da Consolação|Avenida Presidente Vargas|Rua XV de Novembro|Avenida Faria Lima'),
+ant:sp('Ice Road|Research Way|Penguin Lane|Scott Base Road|Aurora Avenue|Polar Drive|Discovery Road|Erebus Street|Shackleton Road|Amundsen Avenue')
+};
+const TH={
+south:{g:0x5b9140,pal:[0xe8d9b5,0xf2c9a0,0xd9e4c8,0xcfe0ea,0xf0e6d2,0xe3b5a4],tree:'palm',tall:1},
+plains:{g:0x7d9c4a,pal:[0xe6dcc0,0xd9c7a8,0xc9d6e0,0xe0b9a0,0xcfe0c8],tree:'round',tall:1},
+tropic:{g:0x3f8f4a,pal:[0xf2d9a0,0xe0f0d0,0xf0c0a0,0xd0e8f0,0xf5e6c8],tree:'palm',tall:1},
+hill:{g:0x4b7d3e,pal:[0xe8dcc4,0xd6c4a8,0xc4d0c0,0xe0c8b8],tree:'pine',tall:.7,hill:60,R:2600},
+snow:{g:0xeef3f7,pal:[0xd8d0c4,0xc4cbd4,0xe4dccc],tree:'pine',tall:.6,hill:130,R:3600},
+desert:{g:0xdcbb7c,pal:[0xe9d3a5,0xdcb98a,0xf0dcb8,0xd9a77a],tree:'palm',tall:1,rate:.15},
+gulf:{g:0xe0c488,pal:[0xcfe0ea,0xb8d0e0,0xe8e0d0,0xa8c8e0],tree:'palm',tall:2.4,rate:.2},
+euro:{g:0x6c9a4f,pal:[0xd9cdb8,0xc9b9a6,0xe3d6c0,0xb8a898,0xd8d2c8],tree:'round',tall:1.2},
+mega:{g:0x6a8f5a,pal:[0xb8d0e0,0xc8d0d8,0xa8bcd0,0xd8dce0,0x9fb8c8],tree:'round',tall:2.2},
+us:{g:0x77a05a,pal:[0xb8c8d8,0xc9a58a,0xd0d4d8,0xa8b8c8,0xb89c84],tree:'round',tall:1.9},
+cold:{g:0xdfe7ec,pal:[0xc8ced4,0xd8d0c8,0xb8c0c8],tree:'pine',tall:.9}
+};
+// name, region, continent, lat, lon, theme, pool, size(0-2), landmark
+const RAW=[
+['Mysuru','Karnataka, India','India',12.2958,76.6394,'south','mys',1,'p'],
+['Mangaluru','Karnataka, India','India',12.9141,74.856,'south','ka',1],
+['Udupi','Karnataka, India','India',13.3409,74.7421,'south','ka',0,'g'],
+['Hubballi','Karnataka, India','India',15.3647,75.124,'plains','ka',1],
+['Belagavi','Karnataka, India','India',15.8497,74.4977,'plains','ka',0],
+['Hampi','Karnataka, India','India',15.335,76.46,'plains','ka',0,'g'],
+['Madikeri (Coorg)','Karnataka, India','India',12.4244,75.7382,'hill','ka',0],
+['Chikkamagaluru','Karnataka, India','India',13.3161,75.772,'hill','ka',0],
+['Chennai','Tamil Nadu, India','India',13.0827,80.2707,'south','tn',2,'g'],
+['Coimbatore','Tamil Nadu, India','India',11.0168,76.9558,'south','tn',1],
+['Madurai','Tamil Nadu, India','India',9.9252,78.1198,'south','tn',1,'g'],
+['Ooty','Tamil Nadu, India','India',11.4102,76.695,'hill','tn',0],
+['Kanyakumari','Tamil Nadu, India','India',8.0883,77.5385,'south','tn',0,'m'],
+['Kochi','Kerala, India','India',9.9312,76.2673,'south','kl',1],
+['Thiruvananthapuram','Kerala, India','India',8.5241,76.9366,'south','kl',1],
+['Munnar','Kerala, India','India',10.0889,77.0595,'hill','kl',0],
+['Hyderabad','Telangana, India','India',17.385,78.4867,'plains','ap',2,'m'],
+['Visakhapatnam','Andhra Pradesh, India','India',17.6868,83.2185,'south','ap',1],
+['Tirupati','Andhra Pradesh, India','India',13.6288,79.4192,'south','ap',0,'g'],
+['Mumbai','Maharashtra, India','India',19.076,72.8777,'south','mh',2,'s'],
+['Pune','Maharashtra, India','India',18.5204,73.8567,'plains','mh',1],
+['Panaji','Goa, India','India',15.4909,73.8278,'south','mh',0],
+['Ahmedabad','Gujarat, India','India',23.0225,72.5714,'plains','gj',1],
+['Jaipur','Rajasthan, India','India',26.9124,75.7873,'desert','rj',1,'p'],
+['Jaisalmer','Rajasthan, India','India',26.9157,70.9083,'desert','rj',0,'p'],
+['Udaipur','Rajasthan, India','India',24.5854,73.7125,'desert','rj',0,'p'],
+['New Delhi','Delhi, India','India',28.6139,77.209,'plains','dl',2,'m'],
+['Agra','Uttar Pradesh, India','India',27.1767,78.0081,'plains','up',1,'t'],
+['Lucknow','Uttar Pradesh, India','India',26.8467,80.9462,'plains','up',1,'m'],
+['Varanasi','Uttar Pradesh, India','India',25.3176,82.9739,'plains','up',1,'g'],
+['Amritsar','Punjab, India','India',31.634,74.8723,'plains','pb',1,'p'],
+['Chandigarh','Punjab, India','India',30.7333,76.7794,'plains','pb',1],
+['Shimla','Himachal Pradesh, India','India',31.1048,77.1734,'hill','hp',0],
+['Manali','Himachal Pradesh, India','India',32.2396,77.1887,'snow','hp',0],
+['Srinagar','Jammu & Kashmir, India','India',34.0837,74.7973,'hill','jk',1],
+['Leh','Ladakh, India','India',34.1526,77.577,'snow','jk',0],
+['Dehradun','Uttarakhand, India','India',30.3165,78.0322,'hill','uk',1,'m'],
+['Rishikesh','Uttarakhand, India','India',30.0869,78.2676,'hill','uk',0,'m'],
+['Haridwar','Uttarakhand, India','India',29.9457,78.1642,'plains','uk',1,'g'],
+['Mussoorie','Uttarakhand, India','India',30.4598,78.0644,'hill','uk',0],
+['Nainital','Uttarakhand, India','India',29.3919,79.4542,'hill','uk',0],
+['Almora','Uttarakhand, India','India',29.597,79.659,'hill','uk',0],
+['Auli / Joshimath','Uttarakhand, India','India',30.5552,79.5646,'snow','uk',0],
+['Kedarnath','Uttarakhand, India','India',30.7352,79.0669,'snow','uk',0,'g'],
+['Badrinath','Uttarakhand, India','India',30.7433,79.4938,'snow','uk',0,'g'],
+['Ramnagar (Jim Corbett)','Uttarakhand, India','India',29.394,79.126,'hill','uk',0],
+['Bhubaneswar','Odisha, India','India',20.2961,85.8245,'south','od',2,'g'],
+['Puri','Odisha, India','India',19.8135,85.8312,'south','od',1,'g'],
+['Cuttack','Odisha, India','India',20.4625,85.883,'south','od',1],
+['Konark','Odisha, India','India',19.8876,86.0945,'south','od',0,'g'],
+['Rourkela','Odisha, India','India',22.2604,84.8536,'plains','od',1],
+['Sambalpur','Odisha, India','India',21.4669,83.9812,'plains','od',0],
+['Berhampur','Odisha, India','India',19.3149,84.7941,'south','od',0],
+['Balasore','Odisha, India','India',21.4934,86.9135,'south','od',0],
+['Koraput','Odisha, India','India',18.812,82.711,'hill','od',0],
+['Chilika (Balugaon)','Odisha, India','India',19.7489,85.1148,'south','od',0],
+['Baripada','Odisha, India','India',21.9333,86.7333,'tropic','od',0],
+['Guwahati','Assam, India','India',26.1445,91.7362,'tropic','as',2,'m'],
+['Kaziranga','Assam, India','India',26.5775,93.1711,'tropic','as',0],
+['Jorhat','Assam, India','India',26.7509,94.2037,'tropic','as',0],
+['Dibrugarh','Assam, India','India',27.4728,94.912,'tropic','as',1],
+['Silchar','Assam, India','India',24.8333,92.7789,'tropic','as',0],
+['Tezpur','Assam, India','India',26.6528,92.7926,'tropic','as',0],
+['Majuli','Assam, India','India',26.95,94.17,'tropic','as',0],
+['Sivasagar','Assam, India','India',26.9826,94.6424,'tropic','as',0,'m'],
+['Shillong','Meghalaya, India','India',25.5788,91.8933,'hill','ne',1],
+['Cherrapunji','Meghalaya, India','India',25.27,91.72,'hill','ne',0],
+['Gangtok','Sikkim, India','India',27.3389,88.6065,'hill','ne',0],
+['Imphal','Manipur, India','India',24.817,93.9368,'tropic','ne',0],
+['Kohima','Nagaland, India','India',25.6751,94.1086,'hill','ne',0],
+['Aizawl','Mizoram, India','India',23.7271,92.7176,'hill','ne',0],
+['Itanagar','Arunachal Pradesh, India','India',27.0844,93.6053,'hill','ne',0],
+['Agartala','Tripura, India','India',23.8315,91.2868,'tropic','ne',0],
+['Kolkata','West Bengal, India','India',22.5726,88.3639,'south','wb',2,'p'],
+['Darjeeling','West Bengal, India','India',27.041,88.2663,'hill','wb',0],
+['Siliguri','West Bengal, India','India',26.7271,88.3953,'tropic','wb',0],
+['Patna','Bihar, India','India',25.5941,85.1376,'plains','bh',1,'m'],
+['Ranchi','Jharkhand, India','India',23.3441,85.3096,'plains','bh',1],
+['Bhopal','Madhya Pradesh, India','India',23.2599,77.4126,'plains','bh',1],
+['Indore','Madhya Pradesh, India','India',22.7196,75.8577,'plains','bh',1],
+['Nagpur','Maharashtra, India','India',21.1458,79.0882,'plains','bh',1],
+['Raipur','Chhattisgarh, India','India',21.2514,81.6296,'plains','bh',0],
+['Port Blair','Andaman & Nicobar, India','India',11.6234,92.7265,'tropic','bh',0],
+['Kathmandu','Nepal','Asia',27.7172,85.324,'hill','np',1,'g'],
+['Pokhara','Nepal','Asia',28.2096,83.9856,'hill','np',0],
+['Thimphu','Bhutan','Asia',27.4728,89.639,'hill','np',0,'g'],
+['Colombo','Sri Lanka','Asia',6.9271,79.8612,'tropic','lk',1],
+['Malé','Maldives','Asia',4.1755,73.5093,'tropic','lk',0],
+['Dhaka','Bangladesh','Asia',23.8103,90.4125,'tropic','bd',2],
+['Karachi','Pakistan','Asia',24.8607,67.0011,'desert','pk',2],
+['Lahore','Pakistan','Asia',31.5497,74.3436,'plains','pk',1,'p'],
+['Islamabad','Pakistan','Asia',33.6844,73.0479,'hill','pk',1],
+['Kabul','Afghanistan','Asia',34.5553,69.2075,'hill','pk',1],
+['Dubai','United Arab Emirates','Asia',25.2048,55.2708,'gulf','ar',2,'s'],
+['Riyadh','Saudi Arabia','Asia',24.7136,46.6753,'gulf','ar',2,'s'],
+['Istanbul','Türkiye','Asia',41.0082,28.9784,'euro','tr',2,'m'],
+['Tehran','Iran','Asia',35.6892,51.389,'plains','ar',1],
+['Singapore','Singapore','Asia',1.3521,103.8198,'mega','sea',2,'s'],
+['Kuala Lumpur','Malaysia','Asia',3.139,101.6869,'mega','sea',2,'s'],
+['Bangkok','Thailand','Asia',13.7563,100.5018,'tropic','sea',2,'g'],
+['Jakarta','Indonesia','Asia',-6.2088,106.8456,'tropic','sea',2],
+['Hanoi','Vietnam','Asia',21.0285,105.8542,'tropic','sea',1],
+['Ho Chi Minh City','Vietnam','Asia',10.8231,106.6297,'tropic','sea',1],
+['Manila','Philippines','Asia',14.5995,120.9842,'tropic','sea',2],
+['Tokyo','Japan','Asia',35.6762,139.6503,'mega','jp',2,'s'],
+['Osaka','Japan','Asia',34.6937,135.5023,'mega','jp',1,'s'],
+['Seoul','South Korea','Asia',37.5665,126.978,'mega','kr',2,'s'],
+['Beijing','China','Asia',39.9042,116.4074,'mega','cn',2,'g'],
+['Shanghai','China','Asia',31.2304,121.4737,'mega','cn',2,'s'],
+['Hong Kong','China','Asia',22.3193,114.1694,'mega','cn',2,'s'],
+['Taipei','Taiwan','Asia',25.033,121.5654,'mega','cn',1,'s'],
+['London','United Kingdom','Europe',51.5074,-0.1278,'euro','gb',2,'m'],
+['Edinburgh','United Kingdom','Europe',55.9533,-3.1883,'euro','gb',0,'p'],
+['Paris','France','Europe',48.8566,2.3522,'euro','fr',2,'e'],
+['Berlin','Germany','Europe',52.52,13.405,'euro','de',2,'m'],
+['Munich','Germany','Europe',48.1351,11.582,'euro','de',1],
+['Madrid','Spain','Europe',40.4168,-3.7038,'euro','es',2,'p'],
+['Barcelona','Spain','Europe',41.3874,2.1686,'euro','es',1,'g'],
+['Lisbon','Portugal','Europe',38.7223,-9.1393,'euro','es',1],
+['Rome','Italy','Europe',41.9028,12.4964,'euro','it',2,'p'],
+['Milan','Italy','Europe',45.4642,9.19,'euro','it',1],
+['Zürich','Switzerland','Europe',47.3769,8.5417,'hill','eu',1],
+['Amsterdam','Netherlands','Europe',52.3676,4.9041,'euro','eu',1],
+['Vienna','Austria','Europe',48.2082,16.3738,'euro','de',1,'p'],
+['Prague','Czechia','Europe',50.0755,14.4378,'euro','eu',1,'m'],
+['Athens','Greece','Europe',37.9838,23.7275,'euro','eu',1,'p'],
+['Moscow','Russia','Europe',55.7558,37.6173,'cold','ru',2,'g'],
+['St Petersburg','Russia','Europe',59.9311,30.3609,'cold','ru',1,'p'],
+['Kyiv','Ukraine','Europe',50.4501,30.5234,'euro','eu',1,'g'],
+['Stockholm','Sweden','Europe',59.3293,18.0686,'cold','eu',1],
+['Oslo','Norway','Europe',59.9139,10.7522,'cold','eu',0],
+['Reykjavík','Iceland','Europe',64.1466,-21.9426,'cold','eu',0],
+['Cairo','Egypt','Africa',30.0444,31.2357,'desert','ar',2,'y'],
+['Marrakech','Morocco','Africa',31.6295,-7.9811,'desert','ar',0,'m'],
+['Casablanca','Morocco','Africa',33.5731,-7.5898,'desert','ar',1,'m'],
+['Lagos','Nigeria','Africa',6.5244,3.3792,'tropic','af',2],
+['Accra','Ghana','Africa',5.6037,-0.187,'tropic','af',1],
+['Dakar','Senegal','Africa',14.7167,-17.4677,'tropic','af',0],
+['Nairobi','Kenya','Africa',-1.2921,36.8219,'tropic','af',1],
+['Addis Ababa','Ethiopia','Africa',9.03,38.74,'plains','af',1],
+['Dar es Salaam','Tanzania','Africa',-6.7924,39.2083,'tropic','af',1],
+['Kilimanjaro (Moshi)','Tanzania','Africa',-3.3349,37.3404,'snow','af',0],
+['Cape Town','South Africa','Africa',-33.9249,18.4241,'plains','af',1,'m'],
+['Johannesburg','South Africa','Africa',-26.2041,28.0473,'plains','af',1,'s'],
+['New York','USA','North America',40.7128,-74.006,'us','us',2,'s'],
+['Washington DC','USA','North America',38.9072,-77.0369,'us','us',1,'m'],
+['Chicago','USA','North America',41.8781,-87.6298,'us','us',2,'s'],
+['Miami','USA','North America',25.7617,-80.1918,'us','us',1],
+['Houston','USA','North America',29.7604,-95.3698,'us','us',1],
+['Denver','USA','North America',39.7392,-104.9903,'plains','us',1],
+['Las Vegas','USA','North America',36.1699,-115.1398,'desert','us',1,'s'],
+['Los Angeles','USA','North America',34.0522,-118.2437,'us','us',2,'s'],
+['San Francisco','USA','North America',37.7749,-122.4194,'us','us',1,'s'],
+['Seattle','USA','North America',47.6062,-122.3321,'us','us',1,'s'],
+['Anchorage','USA','North America',61.2181,-149.9003,'snow','us',0],
+['Honolulu','USA','North America',21.3069,-157.8583,'tropic','us',0],
+['Toronto','Canada','North America',43.6532,-79.3832,'us','us',2,'s'],
+['Montréal','Canada','North America',45.5017,-73.5673,'euro','us',1,'m'],
+['Vancouver','Canada','North America',49.2827,-123.1207,'us','us',1,'s'],
+['Mexico City','Mexico','North America',19.4326,-99.1332,'plains','la',2,'g'],
+['Havana','Cuba','North America',23.1136,-82.3666,'tropic','la',0],
+['Panama City','Panama','North America',8.9824,-79.5199,'tropic','la',1,'s'],
+['São Paulo','Brazil','South America',-23.5505,-46.6333,'tropic','br',2,'s'],
+['Rio de Janeiro','Brazil','South America',-22.9068,-43.1729,'tropic','br',2,'m'],
+['Buenos Aires','Argentina','South America',-34.6037,-58.3816,'euro','la',2,'m'],
+['Santiago','Chile','South America',-33.4489,-70.6693,'plains','la',1],
+['Lima','Peru','South America',-12.0464,-77.0428,'desert','la',1],
+['Cusco','Peru','South America',-13.532,-71.9675,'hill','la',0,'g'],
+['Bogotá','Colombia','South America',4.711,-74.0721,'hill','la',1],
+['Quito','Ecuador','South America',-0.1807,-78.4678,'hill','la',0],
+['Sydney','Australia','Oceania',-33.8688,151.2093,'euro','au',2,'s'],
+['Melbourne','Australia','Oceania',-37.8136,144.9631,'euro','au',2,'m'],
+['Brisbane','Australia','Oceania',-27.4698,153.0251,'tropic','au',1],
+['Perth','Australia','Oceania',-31.9505,115.8605,'desert','au',1],
+['Uluru','Australia','Oceania',-25.3444,131.0369,'desert','au',0,'y'],
+['Auckland','New Zealand','Oceania',-36.8485,174.7633,'euro','au',1,'s'],
+['Queenstown','New Zealand','Oceania',-45.0312,168.6626,'snow','au',0],
+['Suva','Fiji','Oceania',-18.1248,178.4501,'tropic','au',0],
+['McMurdo Station','Antarctica','Antarctica',-77.846,166.668,'cold','ant',0,'m'],
+['South Pole Station','Antarctica','Antarctica',-89.9,0,'cold','ant',0,'m']
+];
+const PLACES=[{name:'Bengaluru',region:'Karnataka, India',cont:'India',x:0,z:0,th:'south',pool:'blr',size:2,lm:null,home:true}];
+RAW.forEach(r=>PLACES.push({name:r[0],region:r[1],cont:r[2],x:(r[4]-77.59)*KD,z:(r[3]-12.97)*KD,th:r[5],pool:r[6],size:r[7]||0,lm:r[8]||null}));
+PLACES.forEach((p,i)=>{p.id=i;const c=p.region.split(', ').pop();p.hw=c=='India'?'NH':c=='USA'?'Interstate':c=='United Kingdom'?'A':(p.cont=='Europe'?'E':'Highway');p.R=1100+p.size*600});
+const HILLS=PLACES.filter(p=>TH[p.th].hill).map(p=>({x:p.x,z:p.z,R:TH[p.th].R,a:TH[p.th].hill}));
+const near=(x,z)=>{let b=PLACES[0],bd=1e18;for(const p of PLACES){const d=(p.x-x)*(p.x-x)+(p.z-z)*(p.z-z);if(d<bd){bd=d;b=p}}return{p:b,d:Math.sqrt(bd)}};
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+/* terrain height (mountains around hill / snow places, flat near cities and next to the Bengaluru map) */
+window.WH=(x,z)=>{
+ let m=0;for(const h of HILLS){const d=Math.hypot(x-h.x,z-h.z);if(d<h.R){const t=1-d/h.R,s=t*t*(3-2*t)*h.a;if(s>m)m=s}}
+ if(m<=0)return 0;
+ const bd=Math.max(Math.abs(x),Math.abs(z))-800;if(bd<=0)return 0;
+ const nd=near(x,z).d,f=cl((nd-500)/900,0,1)*cl(bd/1500,0,1);if(f<=0)return 0;
+ const nz=(Math.sin(x*.0035+1.3)+Math.sin(z*.0041+.4)+Math.sin((x+z)*.0029+2.1)*.8+Math.sin((x-z)*.006+.7)*.5)*.25+.55;
+ return Math.max(0,nz)*m*f;
+};
+const hash=(a,b,c)=>{let h=Math.imul(a|0,374761393)^Math.imul(b|0,668265263)^Math.imul((c||0)|0,1274126177);h=Math.imul(h^(h>>>13),1274126177);h^=h>>>16;return(h>>>0)/4294967296};
+const dens=(d,R)=>{const t=cl((R-d)/(R*.65),0,1);return t*t*(3-2*t)};
+const rgb=c=>[((c>>16)&255)/255,((c>>8)&255)/255,(c&255)/255];
+const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+const acc=uv=>({p:[],n:[],c:[],u:uv?[]:null,i:[]});
+function pushV(A,x,y,z,nx,ny,nz,c,u,v){A.p.push(x,y,z);A.n.push(nx,ny,nz);A.c.push(c[0],c[1],c[2]);if(A.u)A.u.push(u,v)}
+function box(A,w,h,d,x,y0,z,col){
+ const hw=w/2,hd=d/2,y1=y0+h,c=rgb(col),i0=A.p.length/3,sw=w/16,sd=d/16,sh=h/16;
+ const F=(pts,n,uw,vh)=>{const i=A.p.length/3;const uu=[[0,0],[uw,0],[uw,vh],[0,vh]];for(let k=0;k<4;k++)pushV(A,pts[k][0],pts[k][1],pts[k][2],n[0],n[1],n[2],c,uu[k][0],uu[k][1]);A.i.push(i,i+1,i+2,i,i+2,i+3)};
+ F([[x-hw,y0,z+hd],[x+hw,y0,z+hd],[x+hw,y1,z+hd],[x-hw,y1,z+hd]],[0,0,1],sw,sh);
+ F([[x+hw,y0,z-hd],[x-hw,y0,z-hd],[x-hw,y1,z-hd],[x+hw,y1,z-hd]],[0,0,-1],sw,sh);
+ F([[x+hw,y0,z+hd],[x+hw,y0,z-hd],[x+hw,y1,z-hd],[x+hw,y1,z+hd]],[1,0,0],sd,sh);
+ F([[x-hw,y0,z-hd],[x-hw,y0,z+hd],[x-hw,y1,z+hd],[x-hw,y1,z-hd]],[-1,0,0],sd,sh);
+ const t=A.p.length/3;[[x-hw,z+hd],[x+hw,z+hd],[x+hw,z-hd],[x-hw,z-hd]].forEach(q=>pushV(A,q[0],y1,q[1],0,1,0,c,.01,.99));A.i.push(t,t+1,t+2,t,t+2,t+3);
+}
+function tri(A,p,q,r,c,ctr){
+ const ux=q[0]-p[0],uy=q[1]-p[1],uz=q[2]-p[2],vx=r[0]-p[0],vy=r[1]-p[1],vz=r[2]-p[2];
+ let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
+ const mx=(p[0]+q[0]+r[0])/3-ctr[0],my=(p[1]+q[1]+r[1])/3-ctr[1],mz=(p[2]+q[2]+r[2])/3-ctr[2];
+ let a=p,b=q,d=r;if(nx*mx+ny*my+nz*mz<0){b=r;d=q;nx=-nx;ny=-ny;nz=-nz}
+ const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;const i=A.p.length/3;
+ [a,b,d].forEach(v=>pushV(A,v[0],v[1],v[2],nx,ny,nz,c,0,0));A.i.push(i,i+1,i+2);
+}
+function pyr(A,r,h,x,y0,z,col){const c=rgb(col),k=[[x-r,z-r],[x+r,z-r],[x+r,z+r],[x-r,z+r]];for(let i=0;i<4;i++){const a=k[i],b=k[(i+1)%4];tri(A,[a[0],y0,a[1]],[b[0],y0,b[1]],[x,y0+h,z],c,[x,y0+h*.3,z])}}
+const toGeo=A=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(A.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(A.n,3));if(A.c.length)g.setAttribute('color',new THREE.Float32BufferAttribute(A.c,3));if(A.u)g.setAttribute('uv',new THREE.Float32BufferAttribute(A.u,2));g.setIndex(A.i);return g};
+/* materials */
+const matB=new THREE.MeshLambertMaterial({map:win,vertexColors:true});
+const matT=new THREE.MeshLambertMaterial({vertexColors:true});
+const mkRoad=o=>new THREE.MeshLambertMaterial({map:roadTex,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:o,polygonOffsetUnits:o});
+const matRX=mkRoad(-1),matRZ=mkRoad(-3);
+const matGV=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
+const GM={};const gmat=c=>GM[c]||(GM[c]=new THREE.MeshLambertMaterial({color:c}));
+const flatG=new THREE.PlaneGeometry(CK,CK);flatG.rotateX(-Math.PI/2);
+const signG=new THREE.PlaneGeometry(9,2.25),bigG=new THREE.PlaneGeometry(20,5);
+const TEX=new Map();
+function texMat(key,w,h,draw){let m=TEX.get(key);if(m){TEX.delete(key);TEX.set(key,m);return m}
+ m=new THREE.MeshBasicMaterial({map:cv(w,h,draw)});TEX.set(key,m);
+ if(TEX.size>160){const k=TEX.keys().next().value,o=TEX.get(k);TEX.delete(k);o.map.dispose();o.dispose()}return m}
+const fs=(s,max,w)=>Math.max(16,Math.min(max,Math.floor(w/(s.length*.56))));
+const signMat=(a,b)=>texMat('s|'+a+'|'+b,512,128,(g,w,h)=>{g.fillStyle='#0b6b3a';g.fillRect(0,0,w,h);g.strokeStyle='#fff';g.lineWidth=6;g.strokeRect(5,5,w-10,h-10);g.fillStyle='#fff';g.textAlign='center';g.font='bold '+fs(a,40,460)+'px Arial';g.fillText(a,w/2,54);g.font='bold '+fs(b,40,460)+'px Arial';g.fillText(b,w/2,106)});
+const bigMat=p=>texMat('b|'+p.id,1024,256,(g,w,h)=>{g.fillStyle='#8a1c1c';g.fillRect(0,0,w,h);g.strokeStyle='#ffd400';g.lineWidth=10;g.strokeRect(10,10,w-20,h-20);g.fillStyle='#ffd400';g.textAlign='center';g.font='bold 40px Arial';g.fillText('WELCOME TO',w/2,70);g.fillStyle='#fff';g.font='bold '+fs(p.name.toUpperCase(),110,900)+'px Arial';g.fillText(p.name.toUpperCase(),w/2,150);g.font='32px Arial';g.fillText(p.region,w/2,215)});
+/* street names */
+function roadName(axis,gi,pl,dn){
+ if(dn>.15){const pool=PO[pl.pool];return pool[Math.floor(hash(gi,axis=='v'?7:13,pl.id+1)*pool.length)]}
+ return pl.hw+' '+(4+Math.floor(hash(gi,axis=='v'?17:23,pl.id+3)*95));
+}
+/* chunks */
+const chunks=new Map(),LM=new Map();
+PLACES.forEach(p=>{if(p.home||!p.lm)return;const sx=Math.round((p.x-100)/200)*200+100,sz=Math.round((p.z-100)/200)*200+100;p.sx=sx;p.sz=sz;const k=Math.floor(sx/CK)+','+Math.floor(sz/CK);(LM.get(k)||LM.set(k,[]).get(k)).push(p)});
+function genChunk(ix,iz){
+ const x0=ix*CK,z0=iz*CK,cx=x0+CK/2,cz=z0+CK/2,nr=near(cx,cz),pl=nr.p,th=TH[pl.th],dn=dens(nr.d,pl.R);
+ let n=0;const rn=()=>hash(ix,iz,++n);
+ const grp=new THREE.Group();grp.position.set(x0,0,z0);
+ const geos=[],colsL=[],occ=[];
+ const B=acc(true),T=acc(false),RX=acc(true),RZ=acc(true);
+ const hilly=HILLS.some(h=>Math.hypot(cx-h.x,cz-h.z)<h.R+300);
+ const H=(x,z)=>hilly?WH(x,z):0;
+ const hit=(x,z,hw,hd,m)=>{for(const o of occ)if(Math.abs(x-o.x)<hw+o.hw+m&&Math.abs(z-o.z)<hd+o.hd+m)return true;return false};
+ const addB=(lx,lz,w,d,h,col)=>{let lo=0,hi=0;if(hilly){const hs=[H(x0+lx-w/2,z0+lz-d/2),H(x0+lx+w/2,z0+lz-d/2),H(x0+lx-w/2,z0+lz+d/2),H(x0+lx+w/2,z0+lz+d/2)];lo=Math.min(...hs)-.4;hi=Math.max(...hs)-lo}
+  box(B,w,h+hi,d,lx,lo,lz,col);occ.push({x:lx,z:lz,hw:w/2,hd:d/2});colsL.push({x:x0+lx,z:z0+lz,w:w/2,d:d/2});return lo};
+ /* ground */
+ let flat=true;
+ if(hilly){const N=20,gp=[],gc=[],gi=[];let mx=0;const base=rgb(th.g),rock=[.54,.53,.49],snw=[.96,.97,.98],snowline=th.hill>100?55:150;
+  for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){const h=WH(x0+i*20,z0+j*20);mx=Math.max(mx,h);let c=mix(base,rock,cl((h-25)/40,0,1)*.7);c=mix(c,snw,cl((h-snowline)/25,0,1));gp.push(i*20,h,j*20);gc.push(c[0],c[1],c[2])}
+  if(mx>.3){flat=false;for(let j=0;j<N;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i,b=a+N+1,c=a+1,d=b+1;gi.push(a,b,c,c,b,d)}
+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(gp,3));g.setAttribute('color',new THREE.Float32BufferAttribute(gc,3));g.setIndex(gi);g.computeVertexNormals();geos.push(g);const m=new THREE.Mesh(g,matGV);m.receiveShadow=true;grp.add(m)}}
+ if(flat){const m=new THREE.Mesh(flatG,gmat(th.g));m.position.set(CK/2,0,CK/2);m.receiveShadow=true;grp.add(m)}
+ /* roads */
+ const rw=dn>.25?RW:10;
+ const strip=(A,ax,ln)=>{const N=CK/20;for(let k=0;k<=N;k++){const t=k*20;let ax0,az0,bx0,bz0;
+   if(ax=='z'){ax0=ln-rw/2;az0=t;bx0=ln+rw/2;bz0=t}else{ax0=t;az0=ln-rw/2;bx0=t;bz0=ln+rw/2}
+   const y1=H(x0+ax0,z0+az0)+.06,y2=H(x0+bx0,z0+bz0)+.06,v=t/16;pushV(A,ax0,y1,az0,0,1,0,[1,1,1],0,v);pushV(A,bx0,y2,bz0,0,1,0,[1,1,1],1,v);
+   if(k>0){const i=A.p.length/3-4;A.i.push(i,i+2,i+1,i+1,i+2,i+3)}}};
+ for(const ln of[100,300]){strip(RX,'x',ln);strip(RZ,'z',ln)}
+ /* names */
+ const nv=[roadName('v',x0/200,pl,dn),roadName('v',x0/200+1,pl,dn)],nh=[roadName('h',z0/200,pl,dn),roadName('h',z0/200+1,pl,dn)];
+ const pool=PO[pl.pool],uniq=a=>{if(dn>.15&&a[0]==a[1])a[1]=pool[(pool.indexOf(a[0])+1)%pool.length]};uniq(nv);uniq(nh);
+ /* landmark */
+ const lms=LM.get(ix+','+iz);
+ if(lms)for(const p of lms){const lx=p.sx-x0,lz=p.sz-z0,pt=TH[p.th],t=p.lm,cx2=lx+40,cz2=lz+40;let hw=10,hd=10;
+  const gold=0xd4a017;
+  if(t=='p'){hw=24;hd=14;box(B,44,12,26,cx2,0,cz2,0xf2e2b0);box(B,14,18,14,cx2,12,cz2,0xf6e8bc);pyr(T,9,14,cx2,30,cz2,gold);[-1,1].forEach(a=>[-1,1].forEach(b=>{box(B,6,22,6,cx2+a*19,0,cz2+b*10,0xe8d29a);pyr(T,4.5,7,cx2+a*19,22,cz2+b*10,gold)}))}
+  else if(t=='g'){hw=hd=11;box(B,22,6,22,cx2,0,cz2,0xe6c27a);[[18,7],[14,7],[11,7],[8,7],[5,6]].reduce((y,s)=>{box(B,s[0],s[1],s[0],cx2,y,cz2,0xe9c88c);return y+s[1]},6);pyr(T,3,6,cx2,39,cz2,gold)}
+  else if(t=='s'){hw=hd=11;box(B,20,110*Math.max(.8,pt.tall/2.2),20,cx2,0,cz2,0x7fb3d5);box(B,12,8,12,cx2,110*Math.max(.8,pt.tall/2.2),cz2,0x9fc8e0);box(T,.6,20,.6,cx2,110*Math.max(.8,pt.tall/2.2)+8,cz2,0xcccccc)}
+  else if(t=='e'){hw=hd=12;box(B,24,4,24,cx2,0,cz2,0x6b5a45);[[18,12],[12,14],[8,16],[5,16]].reduce((y,s)=>{box(B,s[0],s[1],s[0],cx2,y,cz2,0x7a6650);return y+s[1]},4);box(T,1,14,1,cx2,50,cz2,0x6b5a45)}
+  else if(t=='t'){hw=hd=22;box(B,40,6,40,cx2,0,cz2,0xf8f6f0);box(B,26,16,26,cx2,6,cz2,0xfaf8f2);pyr(T,10,12,cx2,22,cz2,0xffffff);[-1,1].forEach(a=>[-1,1].forEach(b=>{box(B,3,28,3,cx2+a*18,0,cz2+b*18,0xf0ede4);pyr(T,2.2,4,cx2+a*18,28,cz2+b*18,0xffffff)}))}
+  else if(t=='y'){hw=hd=40;pyr(T,40,45,cx2,0,cz2,0xd9b77a)}
+  else{hw=hd=9;box(B,14,8,14,cx2,0,cz2,0x9a9a9a);box(B,7,44,7,cx2,8,cz2,0xb0aaa0);pyr(T,5,10,cx2,52,cz2,0xc62828)}
+  occ.push({x:cx2,z:cz2,hw:hw+3,hd:hd+3});colsL.push({x:x0+cx2,z:z0+cz2,w:hw,d:hd});
+  [[lx+34,lz+11,Math.PI],[lx+11,lz+34,-Math.PI/2]].forEach(s=>{box(T,.7,9,.7,s[0]-4,0,s[1]-4,0x555555);box(T,.7,9,.7,s[0]+4,0,s[1]+4,0x555555);const m=new THREE.Mesh(bigG,bigMat(p));m.position.set(s[0],10,s[1]);m.rotation.y=s[2];grp.add(m)});
+  occ.push({x:lx+34,z:lz+11,hw:12,hd:3},{x:lx+11,z:lz+34,hw:3,hd:12})}
+ /* buildings along the roads */
+ const pal=th.pal,col=()=>pal[Math.floor(rn()*pal.length)],step=dn>.5?24:dn>.2?30:46,prob=.1+.9*Math.min(1,dn*1.6);
+ for(const ax of['z','x'])for(const ln of[100,300])for(let t=18;t<CK-14;t+=step){
+  const u=((t-100)%200+200)%200;if(u<40||u>160)continue;
+  for(const sd of[-1,1]){if(rn()>prob)continue;
+   const rural=dn<.2,w=rural?6+rn()*4:12+rn()*10,d=rural?6+rn()*4:12+rn()*10,off=rw/2+4+d/2,al=t+(rn()-.5)*4;
+   const bx=ax=='z'?ln+sd*off:al,bz=ax=='z'?al:ln+sd*off,fw=ax=='z'?d:w,fd=ax=='z'?w:d;
+   if(hit(bx,bz,fw/2,fd/2,2))continue;
+   const h=rural?3+rn()*2:5+Math.pow(rn(),1.6)*(8+dn*dn*60*th.tall);
+   const lo=addB(bx,bz,fw,fd,h,col());if(rural)pyr(T,Math.max(fw,fd)*.62,2.5,bx,lo+h+(hilly?2:0),bz,0x8a4b2a);
+  }}
+ if(dn>.45)for(const ax of['z','x'])for(const ln of[100,300])for(let t=18;t<CK-14;t+=30){
+  const u=((t-100)%200+200)%200;if(u<70||u>130||rn()>dn*.8)continue;const sd=rn()<.5?-1:1;
+  const w=12+rn()*8,d=12+rn()*8,off=rw/2+4+24+4+d/2,bx=ax=='z'?ln+sd*off:t,bz=ax=='z'?t:ln+sd*off,fw=ax=='z'?d:w,fd=ax=='z'?w:d;
+  if(hit(bx,bz,fw/2,fd/2,2))continue;addB(bx,bz,fw,fd,5+Math.pow(rn(),1.4)*(6+dn*30*th.tall),col())}
+ /* street lights */
+ if(dn>.3)for(const ax of['z','x'])for(const ln of[100,300])for(let t=20;t<CK;t+=40){const u=((t-100)%200+200)%200;if(u<14||u>186)continue;
+  for(const sd of[-1,1]){const lx=ax=='z'?ln+sd*(rw/2+1.5):t,lz=ax=='z'?t:ln+sd*(rw/2+1.5),y=H(x0+lx,z0+lz);box(T,.25,7,.25,lx,y,lz,0x777777);box(T,1.2,.3,.5,lx,y+7,lz,0xffffcc)}}
+ /* trees */
+ const nt=Math.round(14+70*(1-dn)),rate=th.rate===undefined?1:th.rate,nearR=v=>Math.abs(v-100)<rw/2+3||Math.abs(v-300)<rw/2+3;
+ for(let i=0;i<nt;i++){const tx=rn()*CK,tz=rn()*CK;if(rn()>rate)continue;if(nearR(tx)||nearR(tz)||hit(tx,tz,2,2,2))continue;const y=H(x0+tx,z0+tz),k=rn();
+  if(th.tree=='palm'){box(T,.5,5.5,.5,tx,y,tz,0x7a5a3a);pyr(T,3,1.8,tx,y+5.3,tz,0x2f8a3a);pyr(T,2,1.4,tx,y+6.4,tz,0x3a9a44)}
+  else if(th.tree=='pine'){box(T,.5,2,.5,tx,y,tz,0x5a3e28);pyr(T,2.5,5,tx,y+1.5,tz,0x1f5a3a);pyr(T,1.8,4,tx,y+4.5,tz,0x2a6a44)}
+  else{box(T,.6,2.5,.6,tx,y,tz,0x6b4a2b);box(T,3.6+k,3.2,3.6+k,tx,y+2.5,tz,k>.5?0x3a8a3a:0x4a9a40)}}
+ /* street-name signs at two intersections */
+ if(dn>.2)[[0,0],[1,1]].forEach(q=>{const px=100+200*q[0]+8,pz=100+200*q[1]+8,y=H(x0+px,z0+pz);let a=nv[q[0]],b=nh[q[1]];if(a==b)b+=' (Cross)';
+  box(T,.3,6,.3,px,y,pz,0x666666);const mt=signMat(a,b);[Math.PI/4,Math.PI/4+Math.PI].forEach(r=>{const m=new THREE.Mesh(signG,mt);m.position.set(px+Math.sin(r)*.2,y+6.6,pz+Math.cos(r)*.2);m.rotation.y=r;grp.add(m)})});
+ const addM=(A,mat,sh)=>{if(!A.p.length)return;const g=toGeo(A);geos.push(g);const m=new THREE.Mesh(g,mat);m.castShadow=sh;m.receiveShadow=true;grp.add(m)};
+ addM(RX,matRX,false);addM(RZ,matRZ,false);addM(B,matB,true);addM(T,matT,true);
+ S.add(grp);colsL.forEach(c=>cols.push(c));
+ const ch={i:ix,j:iz,x0,z0,grp,geos,cols:colsL,nv,nh,pl,dn};chunks.set(ix+','+iz,ch);return ch;
+}
+function dropChunk(k){const ch=chunks.get(k);S.remove(ch.grp);ch.geos.forEach(g=>g.dispose());const s=new Set(ch.cols);for(let i=cols.length-1;i>=0;i--)if(s.has(cols[i]))cols.splice(i,1);chunks.delete(k)}
+const inBox=(i,j)=>i>=-2&&i<=1&&j>=-2&&j<=1;
+const OFF3=[];for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++)OFF3.push([i,j,Math.hypot(i,j)]);OFF3.sort((a,b)=>a[2]-b[2]);
+function stream(limit){
+ const rad=P.y>120?3:2,pi=Math.floor(P.x/CK),pj=Math.floor(P.z/CK);let made=0;
+ for(const o of OFF3){if(Math.max(Math.abs(o[0]),Math.abs(o[1]))>rad)continue;const i=pi+o[0],j=pj+o[1];if(inBox(i,j)||chunks.has(i+','+j))continue;genChunk(i,j);if(++made>=limit)break}
+ for(const[k,ch]of chunks)if(Math.max(Math.abs(ch.i-pi),Math.abs(ch.j-pj))>rad+1)dropChunk(k);
+}
+/* HUD */
+const stE=stEl;
+const plc=document.createElement('div');plc.style.cssText='position:absolute;left:50%;top:92px;transform:translateX(-50%);background:#000a;border:1px solid #fff5;border-radius:8px;padding:5px 14px;font-size:14px;text-align:center;line-height:1.4;white-space:nowrap';$('hud').appendChild(plc);
+const fmtLL=(la,lo)=>Math.abs(la).toFixed(3)+'°'+(la>=0?'N':'S')+'  '+Math.abs(lo).toFixed(3)+'°'+(lo>=0?'E':'W');
+let fr=0,lastTxt='';
+function hud(){
+ const nr=near(P.x,P.z),p=nr.p,km=Math.round(nr.d*(111/KD));
+ const t='<b>'+p.name+'</b> · '+p.region+(p.cont=='India'||p.cont=='Europe'&&0?'':' · '+p.cont)+'<br><small>'+fmtLL(P.z/KD+12.97,P.x/KD+77.59)+(km>=3?'  ·  '+km+' km from '+p.name:'')+'</small>';
+ if(t!==lastTxt){lastTxt=t;plc.innerHTML=t}
+ if(Math.abs(P.x)>805||Math.abs(P.z)>805){
+  const ch=chunks.get(Math.floor(P.x/CK)+','+Math.floor(P.z/CK));let name='';
+  if(ch){const lx=P.x-ch.x0,lz=P.z-ch.z0,r=ch.dn>.25?RW:10;
+   if(Math.abs(lx-100)<r/2+1)name=ch.nv[0];else if(Math.abs(lx-300)<r/2+1)name=ch.nv[1];else if(Math.abs(lz-100)<r/2+1)name=ch.nh[0];else if(Math.abs(lz-300)<r/2+1)name=ch.nh[1]}
+  lastSt='~';stE.textContent=name;stE.style.display=name?'block':'none'}
+}
+/* mini-map outside the Bengaluru map */
+const oMap=drawMap;
+drawMap=function(){
+ if(Math.abs(P.x)<=800&&Math.abs(P.z)<=800){oMap();return}
+ const k=.25,cx=P.x,cz=P.z,X=x=>75+(x-cx)*k,Y=z=>75-(z-cz)*k,p=near(P.x,P.z).p,g=TH[p.th].g;
+ mm.fillStyle='#'+((g>>1)&0x7f7f7f|0x202020).toString(16).padStart(6,'0');mm.fillRect(0,0,150,150);
+ mm.strokeStyle='#555';mm.lineWidth=3;
+ for(let v=Math.floor((cx-300-100)/200)*200+100;v<cx+300;v+=200){mm.beginPath();mm.moveTo(X(v),0);mm.lineTo(X(v),150);mm.stroke()}
+ for(let v=Math.floor((cz-300-100)/200)*200+100;v<cz+300;v+=200){mm.beginPath();mm.moveTo(0,Y(v));mm.lineTo(150,Y(v));mm.stroke()}
+ mm.fillStyle='#8a8a8a';cols.forEach(b=>{if(Math.abs(b.x-cx)<300&&Math.abs(b.z-cz)<300)mm.fillRect(X(b.x-b.w),Y(b.z+b.d),b.w*2*k,b.d*2*k)});
+ mm.font='bold 9px Arial';mm.textAlign='center';PLACES.forEach(q=>{if(Math.hypot(q.x-cx,q.z-cz)>4000)return;let x=X(q.x),y=Y(q.z);const ex=x-75,ey=y-75,l=Math.hypot(ex,ey);if(l>58){x=75+ex/l*58;y=75+ey/l*58}mm.fillStyle=CC[q.cont]||'#fff';mm.beginPath();mm.arc(x,y,7,0,7);mm.fill();mm.fillStyle='#000';mm.fillText(q.name.slice(0,2).toUpperCase(),x,y+3)});mm.fillStyle='#fff';mm.fillText(p.name,75,12);
+ mm.save();mm.translate(75,75);mm.rotate(P.h);mm.fillStyle='#ffd400';mm.beginPath();mm.moveTo(0,-7);mm.lineTo(5,6);mm.lineTo(-5,6);mm.fill();mm.restore();
+};
+/* per-frame hook */
+const oDraw=draw;
+draw=function(){if(!SPC.on){stream(1);if(++fr%6==0)hud()}return oDraw.apply(this,arguments)};
+/* fast travel menu (P) */
+const css=document.createElement('style');css.textContent='#trv{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,94vw);max-height:84vh;background:#0b1b3af2;border:2px solid #ffd400;border-radius:14px;z-index:12;display:none;flex-direction:column;padding:14px;color:#fff}#trv input{width:100%;padding:10px 12px;border-radius:8px;border:0;font-size:16px;margin:8px 0}#trv .l{overflow:auto;flex:1}#trv h4{margin:10px 0 4px;color:#ffd400}#trv .p{display:block;width:100%;text-align:left;background:#ffffff14;border:0;color:#fff;padding:7px 10px;margin:2px 0;border-radius:6px;font:14px inherit;cursor:pointer}#trv .p:hover{background:#ffffff33}#trv small{opacity:.7}#trvb{position:absolute;left:16px;bottom:20px;pointer-events:auto;background:#000a;color:#fff;border:1px solid #fff6;border-radius:8px;padding:7px 12px;font:13px inherit;cursor:pointer}';document.head.appendChild(css);
+const trv=document.createElement('div');trv.id='trv';document.body.appendChild(trv);
+const tb=document.createElement('button');tb.id='trvb';tb.textContent='🌍 Travel anywhere (P)';$('hud').appendChild(tb);
+let menu=false;
+const order=['India','Asia','Europe','Africa','North America','South America','Oceania','Antarctica'];
+function list(q){q=(q||'').toLowerCase();let h='';order.forEach(c=>{const items=PLACES.map((p,i)=>[p,i]).filter(a=>a[0].cont==c&&(a[0].name+' '+a[0].region).toLowerCase().includes(q));if(!items.length)return;h+='<h4>'+(c=='India'?'India (states &amp; cities)':c)+'</h4>'+items.map(a=>'<button class="p" data-i="'+a[1]+'">'+a[0].name+' <small>· '+a[0].region+'</small></button>').join('')});return h||'No match'}
+trv.innerHTML='<b style="font-size:18px">🌍 Travel anywhere</b><small>Pick a place - you land on its main road. Press Esc to close.</small><input id="trvq" placeholder="Search a city, state or country..."><div class="l" id="trvl"></div>';
+function openMenu(){menu=true;mapOn=true;for(const k in K)K[k]=0;trv.style.display='flex';$('trvq').value='';$('trvl').innerHTML=list('');$('trvq').focus()}
+function closeMenu(){menu=false;mapOn=false;trv.style.display='none'}
+$('trvq').addEventListener('input',e=>{$('trvl').innerHTML=list(e.target.value)});
+$('trvl').addEventListener('click',e=>{const b=e.target.closest?e.target.closest('[data-i]'):null;if(b)travel(PLACES[+b.getAttribute('data-i')])});
+tb.addEventListener('click',()=>{if($('ov').style.display=='none'&&!SPC.on)menu?closeMenu():openMenu()});
+function travel(p){closeMenu();if(p.home){respawn('Back at the Bengaluru START');return}
+ respawn('Welcome to '+p.name+'!');
+ const sx=p.sx!==undefined?p.sx:Math.round((p.x-100)/200)*200+100,sz=p.sz!==undefined?p.sz:Math.round((p.z-100)/200)*200+100;
+ P.x=sx;P.z=sz-40;P.h=0;P.y=WH(P.x,P.z);camH=0;
+ const pi=Math.floor(P.x/CK),pj=Math.floor(P.z/CK);stream(60);lastTxt='';hud()}
+addEventListener('keydown',e=>{
+ if(!menu){if(e.code=='KeyP'&&!e.repeat&&$('ov').style.display=='none'&&!mapOn&&!SPC.on&&!(RK.on)){openMenu();e.stopImmediatePropagation();e.preventDefault()}return}
+ if(e.code=='Escape'||e.code=='KeyP'&&e.target.id!='trvq'){closeMenu()}e.stopImmediatePropagation()},true);
+/* ===== world map (M): zoom levels, hills, cities, roads, click a place to travel ===== */
+let zoom=2;const SPANS=[1000000,160000,30000,6000];
+const CC={India:'#ff9800',Asia:'#e53935',Europe:'#42a5f5',Africa:'#fdd835','North America':'#ab47bc','South America':'#26a69a',Oceania:'#66bb6a',Antarctica:'#eceff1'};
+const fmHead=$('fm').children&&$('fm').children[0];
+const hint=()=>{if(fmHead)fmHead.innerHTML='Game world map &nbsp; <kbd>+</kbd> / <kbd>-</kbd> or mouse wheel = zoom ('+['World','Country','Region','City'][Math.min(zoom,3)]+') &nbsp; click a place = travel there &nbsp; <kbd>Esc</kbd> close'};
+hint();
+const oSet=setMap;setMap=function(v){if(v){zoom=2;hint()}oSet(v)};
+const oFull=drawFull;
+drawFull=function(){
+ if(menu)return;
+ if(zoom==4){if(Math.abs(P.x)<=800&&Math.abs(P.z)<=800){oFull();return}zoom=3}
+ const c=$('fmc'),N=Math.floor(Math.min(innerWidth*.92,innerHeight*.8));if(c.width!=N){c.width=N;c.height=N}
+ const g=c.getContext('2d'),span=SPANS[zoom],cx=zoom==0?-190000:P.x,cz=zoom==0?15000:P.z,k=N/span,X=x=>N/2+(x-cx)*k,Y=z=>N/2-(z-cz)*k;
+ c._m={cx,cz,k,N,zoom};
+ g.fillStyle='#4f7a45';g.fillRect(0,0,N,N);
+ /* hills / mountains */
+ HILLS.forEach(h=>{const r=h.R*k;if(r<2||Math.abs(X(h.x)-N/2)>N/2+r||Math.abs(Y(h.z)-N/2)>N/2+r)return;g.fillStyle=h.a>100?'rgba(245,248,252,.55)':'rgba(125,100,70,.4)';g.beginPath();g.arc(X(h.x),Y(h.z),r,0,7);g.fill()});
+ /* city areas */
+ PLACES.forEach(p=>{const r=p.R*.55*k;if(r<2.5)return;g.fillStyle='rgba(80,80,85,.55)';g.beginPath();g.arc(X(p.x),Y(p.z),r,0,7);g.fill()});
+ /* graticule */
+ const deg=zoom==0?15:zoom==1?5:zoom==2?1:.1;g.strokeStyle='rgba(255,255,255,.22)';g.lineWidth=1;g.fillStyle='rgba(255,255,255,.75)';g.font='10px Arial';g.textAlign='left';
+ const lo0=(cx-span/2)/KD+77.59,lo1=(cx+span/2)/KD+77.59,la0=(cz-span/2)/KD+12.97,la1=(cz+span/2)/KD+12.97;
+ for(let lo=Math.ceil(lo0/deg)*deg;lo<=lo1;lo+=deg){const x=X((lo-77.59)*KD);g.beginPath();g.moveTo(x,0);g.lineTo(x,N);g.stroke();g.fillText(lo.toFixed(deg<1?1:0)+'°',x+2,N-3)}
+ for(let la=Math.ceil(la0/deg)*deg;la<=la1;la+=deg){const y=Y((la-12.97)*KD);g.beginPath();g.moveTo(0,y);g.lineTo(N,y);g.stroke();g.fillText(la.toFixed(deg<1?1:0)+'°',3,y-2)}
+ /* roads at city zoom */
+ if(zoom>=3){g.strokeStyle='#444';g.lineWidth=Math.max(2,RW*k);
+  for(let v=Math.floor((cx-span/2-100)/200)*200+100;v<cx+span/2;v+=200){g.beginPath();g.moveTo(X(v),0);g.lineTo(X(v),N);g.stroke()}
+  for(let v=Math.floor((cz-span/2-100)/200)*200+100;v<cz+span/2;v+=200){g.beginPath();g.moveTo(0,Y(v));g.lineTo(N,Y(v));g.stroke()}}
+ /* Bengaluru drive map area */
+ g.strokeStyle='#ffd400';g.lineWidth=2;g.strokeRect(X(-800),Y(800),1600*k,1600*k);
+ /* places */
+ g.textAlign='center';
+ PLACES.forEach(p=>{const x=X(p.x),y=Y(p.z);if(x<-5||y<-5||x>N+5||y>N+5)return;
+  const show=zoom>=2||(zoom==1&&(p.size>=1||p.cont=='India'&&p.size>=0&&p.lm))||(zoom==0&&p.size>=2);if(!show)return;
+  g.fillStyle=CC[p.cont]||'#fff';g.strokeStyle='#000';g.lineWidth=1.5;g.beginPath();g.arc(x,y,p.home?6:4,0,7);g.fill();g.stroke();
+  g.font='bold 11px Arial';g.lineWidth=3;g.strokeText(p.name,x,y-8);g.fillStyle='#fff';g.fillText(p.name,x,y-8)});
+ /* continents (labels only; the game world is land everywhere) */
+ if(zoom==0){g.font='bold 14px Arial';g.fillStyle='rgba(255,255,255,.8)';[['ASIA',20,40],['EUROPE',15,50],['AFRICA',20,2],['N. AMERICA',-100,45],['S. AMERICA',-60,-15],['OCEANIA',135,-25],['ANTARCTICA',0,-80]].forEach(a=>g.fillText(a[0],X((a[1]-77.59)*KD),Y((a[2]-12.97)*KD)))}
+ /* you */
+ const px=X(P.x),py=Y(P.z);g.save();g.translate(px,py);g.fillStyle='#ffd400';g.strokeStyle='#000';g.lineWidth=2;
+ if(zoom<=1){g.beginPath();g.arc(0,0,6,0,7);g.fill();g.stroke()}else{g.rotate(P.h);g.beginPath();g.moveTo(0,-10);g.lineTo(7,9);g.lineTo(-7,9);g.closePath();g.fill();g.stroke()}g.restore();
+ g.fillStyle='#fff';g.font='bold 12px Arial';g.textAlign='left';g.fillText('YOU',px+10,py+4);
+};
+const zoomBy=d=>{zoom=Math.max(0,Math.min(Math.abs(P.x)<=800&&Math.abs(P.z)<=800?4:3,zoom+d));hint()};
+addEventListener('keydown',e=>{if(!mapOn||menu||e.repeat)return;if(e.code=='Equal'||e.code=='NumpadAdd')zoomBy(1);if(e.code=='Minus'||e.code=='NumpadSubtract')zoomBy(-1)});
+$('fmc').addEventListener('wheel',e=>{e.preventDefault();zoomBy(e.deltaY<0?1:-1)},{passive:false});
+$('fmc').addEventListener('click',e=>{const m=$('fmc')._m;if(!m||zoom==4)return;const r=$('fmc').getBoundingClientRect(),sx=m.N/r.width,px=(e.clientX-r.left)*sx,py=(e.clientY-r.top)*sx;
+ let b=null,bd=16;PLACES.forEach(p=>{const d=Math.hypot(m.N/2+(p.x-m.cx)*m.k-px,m.N/2-(p.z-m.cz)*m.k-py);if(d<bd){bd=d;b=p}});if(b){setMap(false);travel(b)}});
+window.__world={PLACES,chunks,travel,near};
+})();
 
 setLights();respawn('Welcome! Drive north');loop();
 </script></body></html>

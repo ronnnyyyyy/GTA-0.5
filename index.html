@@ -25,7 +25,7 @@ canvas{display:block}
 kbd{background:#fff3;border:1px solid #fff6;border-radius:4px;padding:1px 6px}
 </style></head><body>
 <div id="hud">
- <div id="info"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / arrows drive &nbsp; <kbd>Space</kbd> brake<br><kbd>Shift</kbd> nitro &nbsp; <kbd>R</kbd> respawn &nbsp; <kbd>H</kbd> horn<br><kbd>L</kbd> lights &nbsp; <kbd>N</kbd> day/night &nbsp; <kbd>C</kbd> camera &nbsp; <kbd>V</kbd> car / bike &nbsp; <kbd>M</kbd> map &nbsp; <kbd>P</kbd> travel anywhere &nbsp; <kbd>F</kbd> wings &nbsp; <kbd>B</kbd> music &nbsp; <kbd>Enter</kbd> get out / in<br><kbd>S</kbd>+<kbd>R</kbd> car → SPACESHIP (on ground), <kbd>Space</kbd> launch<br>In space: <kbd>W</kbd><kbd>S</kbd> thrust, arrows / <kbd>A</kbd><kbd>D</kbd> steer, <kbd>Q</kbd><kbd>E</kbd> roll, <kbd>Shift</kbd> HYPERDRIVE (super fast), <kbd>Space</kbd> brake<br><kbd>Tab</kbd> pick planet, <kbd>G</kbd> aim at it, fly down &amp; hold <kbd>Space</kbd> to land, <kbd>W</kbd> lift off, <kbd>T</kbd> back to Earth</div>
+ <div id="info"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / arrows drive &nbsp; <kbd>Space</kbd> brake<br><kbd>Shift</kbd> nitro &nbsp; <kbd>R</kbd> respawn &nbsp; <kbd>H</kbd> horn &nbsp; <kbd>J</kbd> Gopal House<br><kbd>L</kbd> lights &nbsp; <kbd>N</kbd> day/night &nbsp; <kbd>C</kbd> camera &nbsp; <kbd>V</kbd> car / bike &nbsp; <kbd>M</kbd> map &nbsp; <kbd>P</kbd> travel anywhere &nbsp; <kbd>F</kbd> wings &nbsp; <kbd>B</kbd> music &nbsp; <kbd>Enter</kbd> get out / in<br><kbd>S</kbd>+<kbd>R</kbd> car → SPACESHIP (on ground), <kbd>Space</kbd> launch<br>In space: <kbd>W</kbd><kbd>S</kbd> thrust, arrows / <kbd>A</kbd><kbd>D</kbd> steer, <kbd>Q</kbd><kbd>E</kbd> roll, <kbd>Shift</kbd> HYPERDRIVE (super fast), <kbd>Space</kbd> brake<br><kbd>Tab</kbd> pick planet, <kbd>G</kbd> aim at it, fly down &amp; hold <kbd>Space</kbd> to land, <kbd>W</kbd> lift off, <kbd>T</kbd> back to Earth</div>
  <div id="loc"><span id="ln"></span> – <span id="dist"></span></div>
  <div id="msg"></div>
  <div id="toll"><b>Toll tax: ₹150 / ಟೋಲ್ ತೆರಿಗೆ: ₹150</b><br>Paid. Proceed to Kempegowda International Airport, Bangalore<br>ಪಾವತಿಸಲಾಗಿದೆ. ಕೆಂಪೇಗೌಡ ಅಂತರರಾಷ್ಟ್ರೀಯ ವಿಮಾನ ನಿಲ್ದಾಣದ ಕಡೆಗೆ ಮುಂದುವರಿಯಿರಿ<br><small id="tt"></small></div>
@@ -118,7 +118,7 @@ const beacon=new THREE.MeshBasicMaterial({color:0xff0000});mk(new THREE.BoxGeome
 cols.push({x:28,z:142,w:1.5,d:3.2});
 
 /* ===== extended map ===== */
-const POI=[['H',0,150,'#d3151d','MS Ramaiah Memorial Hospital'],['IT',-250,150,'#1565c0','MSRIT – M S Ramaiah Institute of Technology'],['CS',-370,95,'#7b1fa2','MSRCASC – M S Ramaiah College of Arts, Science & Commerce'],['RT',290,120,'#f57c00','RT Nagar'],['HJ',400,120,'#2e7d32','Hebbal Junction & Flyover'],['AP',400,665,'#111','Kempegowda International Airport'],['MJ',-125,-115,'#e65100','Majestic Bus Stand & Namma Metro'],['SB',0,-320,'#00796b','South Bangalore'],['OR',0,-740,'#455a64','Outer Ring Road (ORR)'],['MT',590,215,'#00838f','Manyata Tech Park'],['HL',670,215,'#104c97','Hilton Bengaluru'],['TV',350,-450,'#8d6e2f','Taj Vivanta'],['TG',400,260,'#c62828','Toll Gate']];
+const POI=[['H',0,150,'#d3151d','MS Ramaiah Memorial Hospital'],['IT',-250,150,'#1565c0','MSRIT – M S Ramaiah Institute of Technology'],['CS',-370,95,'#7b1fa2','MSRCASC – M S Ramaiah College of Arts, Science & Commerce'],['RT',290,120,'#f57c00','RT Nagar'],['HJ',400,120,'#2e7d32','Hebbal Junction & Flyover'],['AP',400,665,'#111','Kempegowda International Airport'],['MJ',-125,-115,'#e65100','Majestic Bus Stand & Namma Metro'],['SB',0,-320,'#00796b','South Bangalore'],['OR',0,-740,'#455a64','Outer Ring Road (ORR)'],['MT',590,215,'#00838f','Manyata Tech Park'],['HL',670,215,'#104c97','Hilton Bengaluru'],['TV',350,-450,'#8d6e2f','Taj Vivanta'],['TG',400,260,'#c62828','Toll Gate'],['GH',6629.8,128,'#e91e63','Gopal House, RT Nagar (7 km from MSRCASC)']];
 const ROADS=[[0,-740,0,120,14],[-780,120,780,120,14],[400,-740,400,665,20],[-775,-740,-775,780,24],[775,-740,775,780,24],[-775,-740,775,-740,24],[-90,-115,0,-115,12],[100,775,700,775,36],[590,127,590,185,12],[670,127,670,205,12]];
 const sgn=(w,h,f,t1,t2,bg,fg)=>cv(w,h,(g,W,H)=>{g.fillStyle=bg;g.fillRect(0,0,W,H);g.fillStyle=fg;g.textAlign='center';g.font=f;g.fillText(t1,W/2,H*.5);if(t2){g.font='30px Arial';g.fillText(t2,W/2,H*.8)}});
 const campus=(x,z,w,h,d,col,t1,t2,fz)=>{bx(w,h,d,wm(col,w,h),x,h/2,z);cols.push({x,z,w:w/2,d:d/2});
@@ -128,6 +128,8 @@ const campus=(x,z,w,h,d,col,t1,t2,fz)=>{bx(w,h,d,wm(col,w,h),x,h/2,z);cols.push(
 campus(-250,170,60,20,26,0xd9c7a8,'MSRIT','M S Ramaiah Institute of Technology',-1);
 campus(-370,75,56,18,24,0xc9d6e0,'MSRCASC','M S Ramaiah College of Arts, Science & Commerce',1);
 /* RT Nagar */
+bx(5860,.1,10,L(0x44474c),3710,.07,120);
+addEventListener('keydown',e=>{if(e.code=='KeyJ'&&!e.repeat&&!SPC.on&&!RK.on&&!W&&!FL&&!mapOn){P.x=6590;P.z=120;P.y=0;P.vy=0;P.sp=0;P.h=Math.PI/2}});
 for(let i=0;i<6;i++)[62,90,152,180].forEach(z=>addB(225+i*24,z,9+rnd()*5,8+rnd()*10,10+rnd()*4));
 [110,130].forEach(z=>bx(1.2,9,1.2,L(0xe0e0e0),290,4.5,z));bx(1.4,2.6,22,L(0xf57c00),290,9.3,120);
 decal(sgn(512,80,'bold 56px Arial','RT NAGAR',0,'#f57c00','#fff'),20,3.1,289.25,9.3,120,0,-Math.PI/2,0);
@@ -816,6 +818,7 @@ const RAW=[
 ['Lucknow','Uttar Pradesh, India','India',26.8467,80.9462,'plains','up',1,'m'],
 ['Varanasi','Uttar Pradesh, India','India',25.3176,82.9739,'plains','up',1,'g'],
 ['Amritsar','Punjab, India','India',31.634,74.8723,'plains','pb',1,'p'],
+['Wagah Border (Attari)','Punjab, India','India',31.6047,74.5731,'plains','pb',0,'m'],
 ['Chandigarh','Punjab, India','India',30.7333,76.7794,'plains','pb',1],
 ['Shimla','Himachal Pradesh, India','India',31.1048,77.1734,'hill','hp',0],
 ['Manali','Himachal Pradesh, India','India',32.2396,77.1887,'snow','hp',0],
@@ -969,7 +972,7 @@ const RAW=[
 const PLACES=[{name:'Bengaluru',region:'Karnataka, India',cont:'India',x:0,z:0,th:'south',pool:'blr',size:2,lm:null,home:true}];
 RAW.forEach(r=>PLACES.push({name:r[0],region:r[1],cont:r[2],x:(r[4]-77.59)*KD,z:(r[3]-12.97)*KD,th:r[5],pool:r[6],size:r[7]||0,lm:r[8]||null}));
 PLACES.forEach((p,i)=>{p.id=i;const c=p.region.split(', ').pop();p.hw=c=='India'?'NH':c=='USA'?'Interstate':c=='United Kingdom'?'A':(p.cont=='Europe'?'E':'Highway');p.R=1100+p.size*600});
-const HILLS=PLACES.filter(p=>TH[p.th].hill).map(p=>({x:p.x,z:p.z,R:TH[p.th].R,a:TH[p.th].hill}));
+const HILLS=PLACES.filter(p=>TH[p.th].hill).map(p=>({x:p.x,z:p.z,R:TH[p.th].R,a:TH[p.th].hill*(p.pool=='uk'?1.8:1)}));
 const near=(x,z)=>{let b=PLACES[0],bd=1e18;for(const p of PLACES){const d=(p.x-x)*(p.x-x)+(p.z-z)*(p.z-z);if(d<bd){bd=d;b=p}}return{p:b,d:Math.sqrt(bd)}};
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* terrain height (mountains around hill / snow places, flat near cities and next to the Bengaluru map) */
@@ -1029,6 +1032,59 @@ function roadName(axis,gi,pl,dn){
 }
 /* chunks */
 const chunks=new Map(),LM=new Map();
+/* ---- real-world monuments: simple low-poly likenesses ---- */
+function rev(A,x,y,z,pr,col,n=12){const c=rgb(col);for(let k=0;k<pr.length-1;k++){const[r,h]=pr[k],[s,j]=pr[k+1],ct=[x,y+(h+j)/2-(h==j?(s>r?-1:1):0),z];for(let i=0;i<n;i++){const a=i/n*6.2832,b=(i+1)/n*6.2832,P1=(q,v,t)=>[x+Math.cos(t)*q,y+v,z+Math.sin(t)*q];tri(A,P1(r,h,a),P1(r,h,b),P1(s,j,b),c,ct);tri(A,P1(r,h,a),P1(s,j,b),P1(s,j,a),c,ct)}}}
+function monument(name,B,T,x,y,z){
+ const b=(w,h,d,dx,dy,dz,c)=>box(T,w,h,d,x+dx,y+dy,z+dz,c),w=(W,h,d,dx,dy,dz,c)=>box(B,W,h,d,x+dx,y+dy,z+dz,c),
+ p=(r,h,dx,dy,dz,c)=>pyr(T,r,h,x+dx,y+dy,z+dz,c),cy=(r,s,h,dx,dy,dz,c)=>rev(T,x+dx,y+dy,z+dz,[[r,0],[s,h]],c),
+ dome=(r,dx,dy,dz,c)=>rev(T,x+dx,y+dy,z+dz,[[r*.85,0],[r,r*.45],[r*.8,r*.95],[r*.4,r*1.3],[0,r*1.7]],c),
+ four=f=>[-1,1].forEach(i=>[-1,1].forEach(j=>f(i,j))),G=0xd4a017,WH=0xf8f6f0,ST=0xc9a66b,RD=0xa8432f,GY=0x8d8d8d,IR=0x6b5a45,
+ gopuram=(dx,dz,c,s)=>{let h=0;for(let i=0;i<7;i++){b((18-i*2)*s,4*s,(11-i)*s,dx,h,dz,i%2?c:ST);h+=4*s}cy(2*s,2*s,4*s,dx,h,dz,G)},
+ shikhara=(dx,dz,r,h,c)=>rev(T,x+dx,y,z+dz,[[r,0],[r*.95,h*.45],[r*.65,h*.8],[r*.3,h*.95],[r*.45,h],[0,h+3]],c),
+ arch=(W,h,c)=>{[-1,1].forEach(i=>b(W*.3,h,10,i*W*.35,0,0,c));b(W,h*.28,10,0,h,0,c);b(W*.8,3,8,0,h*1.28,0,c)};
+ const M={
+ 'Agra':()=>{b(48,4,44,0,0,0,WH);w(24,16,24,0,4,0,WH);b(7,11,1,0,4,12.2,GY);dome(9,0,20,0,WH);four((i,j)=>{dome(3,i*8,20,j*8,WH);cy(2,1.4,30,i*21,4,j*19,WH);dome(2,i*21,34,j*19,WH)})},
+ 'Mysuru':()=>{w(50,13,22,0,0,0,0xe9cf93);w(12,26,12,0,13,0,0xc98f7a);dome(7,0,39,0,G);[-1,1].forEach(i=>{w(8,20,24,i*21,0,0,0xd9b27c);dome(4.5,i*21,20,0,RD);dome(3,i*11,13,8,RD)});for(let i=-5;i<6;i++)b(2,7,1,i*3.4,0,11.3,0x7a3b2e)},
+ 'New Delhi':()=>arch(30,30,0xd8b888),
+ 'Mumbai':()=>{arch(32,22,ST);four((i,j)=>{cy(3,3,34,i*16,0,j*5,ST);dome(3,i*16,34,j*5,ST)})},
+ 'Hyderabad':()=>{w(22,20,22,0,0,0,0xd8c4a0);b(9,13,23,0,0,0,IR);b(23,13,9,0,0,0,IR);four((i,j)=>{cy(3,2.5,36,i*12,0,j*12,0xe0cfae);dome(3.5,i*12,36,j*12,0xe0cfae)})},
+ 'Amritsar':()=>{b(46,.6,46,0,0,0,0x2e7fa8);w(18,10,18,0,.6,0,G);w(12,6,12,0,10.6,0,G);dome(6,0,16.6,0,G);four((i,j)=>dome(2,i*7,10.6,j*7,G))},
+ 'Jaipur':()=>{for(let i=-4;i<5;i++){const h=30-Math.abs(i)*4;w(5,h,8,i*5,0,0,0xd9785f);dome(2.4,i*5,h,0,0xe89a80)}},
+ 'Kolkata':()=>{w(44,14,20,0,0,0,WH);dome(10,0,14,0,WH);[-1,1].forEach(i=>{w(9,18,22,i*19,0,0,WH);dome(4,i*19,18,0,WH)})},
+ 'Madurai':()=>{gopuram(-14,0,0x3a9a9a,1.3);gopuram(14,0,0xc65b4a,1.3)},
+ 'Hampi':()=>gopuram(0,0,0xd8c8a8,1.6),
+ 'Puri':()=>{shikhara(-6,0,10,52,WH);p(10,16,13,0,0,WH);b(.4,9,.4,-6,55,0,IR);b(6,3,.3,-3,61,0,RD)},
+ 'Bhubaneswar':()=>{shikhara(-6,0,10,48,ST);p(11,18,13,0,0,ST)},
+ 'Konark':()=>{b(36,8,20,0,0,0,IR);p(14,22,0,8,0,ST);for(let i=-2;i<3;i++)[-1,1].forEach(j=>{for(let a=0;a<16;a++){const t=a/16*6.28;b(1,1,1,i*7+Math.cos(t)*3,4+Math.sin(t)*3,j*10.6,G);b(.5,.5,.5,i*7+Math.cos(t)*1.5,4+Math.sin(t)*1.5,j*10.6,G)}})},
+ 'Kedarnath':()=>{w(16,12,24,0,0,0,GY);p(10,8,0,12,6,IR);shikhara(0,-8,7,24,GY);p(26,60,0,0,-40,0xf4f7fa)},
+ 'Guwahati':()=>{w(22,9,18,0,0,0,0xc9765a);dome(8,-4,9,0,0xa8503a);dome(5,9,9,0,0xa8503a);b(.5,6,.5,-4,22,0,G)},
+ 'Wagah Border (Attari)':()=>{[-1,1].forEach(i=>{[-8,8].forEach(d=>b(3,18,4,i*10,0,d,i<0?0xd8b888:WH));b(3,4,20,i*10,18,0,i<0?0xff9933:0x0b6b3a);b(.5,30,.5,i*17,0,0,GY);if(i<0)[0xff9933,WH,0x138808].forEach((c,k)=>b(9,2,.3,-12.5,28-k*2,0,c));else{b(9,6,.3,21.5,24,0,0x01411c);b(2.5,6,.4,18.2,24,0,WH)}});for(let k=-24;k<=24;k+=4)b(.4,5,.4,0,0,k,IR);b(.2,.3,48,0,4,0,IR)},
+ 'Kanyakumari':()=>{cy(14,12,8,0,0,0,GY);cy(7,6,10,0,8,0,ST);cy(4,2,20,0,18,0,IR);cy(2,2,4,0,38,0,IR)},
+ 'Paris':()=>{four((i,j)=>{for(let k=0;k<8;k++)b(4,4,4,i*(14-k*1.3),k*4,j*(14-k*1.3),IR)});b(22,2,22,0,18,0,IR);b(12,2,12,0,32,0,IR);rev(T,x,y+32,z,[[5,0],[2,18],[.6,36]],IR,4)},
+ 'London':()=>{w(36,10,12,10,0,0,ST);w(9,40,9,-12,0,0,ST);b(10,9,10,-12,40,0,G);b(5,5,10.4,-12,42,0,WH);p(6,16,-12,49,0,IR)},
+ 'Rome':()=>{for(let a=0;a<32;a++){const t=a/32*6.283,h=a>20&&a<29?10:20;w(4,h,4,Math.cos(t)*22,0,Math.sin(t)*17,ST)}},
+ 'Athens':()=>{b(40,4,22,0,0,0,ST);for(let i=-3;i<4;i++)[-8,8].forEach(d=>cy(1.5,1.3,14,i*6,4,d,WH));b(40,3,20,0,18,0,WH);p(11,6,0,21,0,WH)},
+ 'Berlin':()=>{for(let i=-2;i<3;i++)b(3,20,9,i*8,0,0,ST);b(38,5,11,0,20,0,ST);b(8,5,4,0,25,0,0x3f7a66)},
+ 'Barcelona':()=>{w(28,16,16,0,0,0,ST);[-12,-5,5,12].forEach((d,k)=>shikhara(d,0,3,k%3?52:42,0xb8905a))},
+ 'Istanbul':()=>{w(30,15,26,0,0,0,0xd99a7a);dome(12,0,15,0,GY);four((i,j)=>{cy(1.3,1,38,i*19,0,j*16,WH);p(1.5,6,i*19,38,j*16,GY)})},
+ 'Moscow':()=>{w(24,10,18,0,0,0,RD);[[0,0,34,G],[-9,-6,22,0x2e7d32],[9,-6,24,0x1565c0],[-9,6,25,0xc62828],[9,6,21,0xf57c00]].forEach(([dx,dz,h,c])=>{cy(2.5,2.5,h,dx,0,dz,RD);dome(4,dx,h,dz,c)})},
+ 'Cairo':()=>{p(20,28,-8,0,0,0xd9b77a);p(13,18,18,0,8,0xcfae70);p(7,10,14,0,-16,0xc7a468)},
+ 'Dubai':()=>{let h=0;[[9,40],[7,30],[5,28],[3,22],[1.5,18]].forEach(([r,s])=>{rev(B,x,y+h,z,[[r,0],[r,s],[0,s]],0x9fc8e0,6);h+=s});b(.6,24,.6,0,h,0,GY)},
+ 'Beijing':()=>{cy(20,20,4,0,0,0,WH);[[13,4],[10,13],[7,22]].forEach(([r,h])=>{cy(r*.75,r*.75,6,0,h,0,RD);cy(r+2,r*.5,3,0,h+6,0,0x1f4e8c)});p(2,5,0,31,0,G)},
+ 'Tokyo':()=>{rev(T,x,y,z,[[15,0],[6,24],[3,45],[1,70]],0xe5501f,4);b(10,4,10,0,26,0,WH);b(.5,14,.5,0,70,0,RD)},
+ 'Kuala Lumpur':()=>{[-9,9].forEach(d=>{rev(B,x+d,y,z,[[6,0],[6,55],[4,65],[0,80]],0xb8c8d8,8)});b(12,2,3,0,38,0,GY)},
+ 'Kathmandu':()=>{cy(18,18,4,0,0,0,WH);dome(13,0,4,0,WH);b(8,7,8,0,24,0,G);p(4,14,0,31,0,G)},
+ 'New York':()=>{const c=0x5fb3a0;w(18,12,18,0,0,0,ST);cy(6,3.5,22,0,12,0,c);cy(2.5,2.5,5,0,34,0,c);for(let i=-2;i<3;i++)p(.6,4,i*1.4,39,0,c);b(2,14,2,5,28,0,c);p(1.8,4,5,42,0,G)},
+ 'Washington DC':()=>{rev(T,x,y,z,[[6,0],[4,70],[0,80]],WH,4)},
+ 'San Francisco':()=>{const c=0xc0362c;[-18,18].forEach(d=>{[-4,4].forEach(e=>b(2,48,2,d,0,e,c));[22,34,46].forEach(h=>b(2,2,10,d,h,0,c))});b(54,2,9,0,14,0,c);for(let i=-26;i<=26;i+=2){const h=Math.abs(i)<18?20+26*(i/18)**2:46-(Math.abs(i)-18)*3.6;[-4,4].forEach(e=>b(2.2,1,.5,i,h,e,c))}},
+ 'Toronto':()=>{rev(T,x,y,z,[[5,0],[2,60],[7,63],[7,69],[1.5,72],[.4,100]],GY)},
+ 'Rio de Janeiro':()=>{p(24,26,0,0,0,0x3f6f3a);b(4,4,4,0,23,0,GY);cy(2.5,1.5,16,0,27,0,WH);b(18,2,2,0,38,0,WH);dome(1.6,0,43,0,WH)},
+ 'Mexico City':()=>{for(let i=0;i<5;i++)b(40-i*7,5,40-i*7,0,i*5,0,i%2?ST:IR)},
+ 'Cusco':()=>{for(let i=0;i<6;i++){b(40-i*5,3,30-i*4,0,i*3,-i,i%2?0x5b8a45:GY)}p(8,24,16,0,-18,0x3f6f3a)},
+ 'Sydney':()=>{b(44,3,24,0,0,0,ST);[[-14,18],[-5,25],[5,20],[14,13]].forEach(([d,h])=>{tri(T,[x+d-7,y+3,z-8],[x+d+5,y+3,z],[x+d+3,y+h,z],rgb(WH),[x+d,y+8,z+3]);tri(T,[x+d-7,y+3,z+8],[x+d+5,y+3,z],[x+d+3,y+h,z],rgb(WH),[x+d,y+8,z-3])})}
+ };
+ if(!M[name])return false;M[name]();return true}
+PLACES.forEach(p=>{if(['Agra','Mysuru','Wagah Border (Attari)'].includes(p.name)||!p.home&&new RegExp("'"+p.name+"':\\(\\)=>").test(monument))p.lm=p.lm||'m'});
 PLACES.forEach(p=>{if(p.home||!p.lm)return;const sx=Math.round((p.x-100)/200)*200+100,sz=Math.round((p.z-100)/200)*200+100;p.sx=sx;p.sz=sz;const k=Math.floor(sx/CK)+','+Math.floor(sz/CK);(LM.get(k)||LM.set(k,[]).get(k)).push(p)});
 function genChunk(ix,iz){
  const x0=ix*CK,z0=iz*CK,cx=x0+CK/2,cz=z0+CK/2,nr=near(cx,cz),pl=nr.p,th=TH[pl.th],dn=dens(nr.d,pl.R);
@@ -1058,11 +1114,14 @@ function genChunk(ix,iz){
  /* names */
  const nv=[roadName('v',x0/200,pl,dn),roadName('v',x0/200+1,pl,dn)],nh=[roadName('h',z0/200,pl,dn),roadName('h',z0/200+1,pl,dn)];
  const pool=PO[pl.pool],uniq=a=>{if(dn>.15&&a[0]==a[1])a[1]=pool[(pool.indexOf(a[0])+1)%pool.length]};uniq(nv);uniq(nh);
+ if(z0==0&&ix>=2&&ix<=16)occ.push({x:200,z:120,hw:200,hd:8});
+ if(ix==16&&iz==0){const gx=229.8,gz=128;box(B,10,5,8,gx,0,gz,0xf3d9a4);pyr(T,6.5,3,gx,5,gz,0xa8432f);box(T,1.8,3,.3,gx,0,gz-4.1,0x5a3418);occ.push({x:gx,z:gz,hw:8,hd:8});colsL.push({x:x0+gx,z:z0+gz,w:5,d:4});const m=new THREE.Mesh(signG,signMat('GOPAL HOUSE','RT Nagar • 7 km from MSRCASC'));m.position.set(gx,9.5,gz-4);m.rotation.y=Math.PI;grp.add(m)}
  /* landmark */
  const lms=LM.get(ix+','+iz);
  if(lms)for(const p of lms){const lx=p.sx-x0,lz=p.sz-z0,pt=TH[p.th],t=p.lm,cx2=lx+40,cz2=lz+40;let hw=10,hd=10;
   const gold=0xd4a017;
-  if(t=='p'){hw=24;hd=14;box(B,44,12,26,cx2,0,cz2,0xf2e2b0);box(B,14,18,14,cx2,12,cz2,0xf6e8bc);pyr(T,9,14,cx2,30,cz2,gold);[-1,1].forEach(a=>[-1,1].forEach(b=>{box(B,6,22,6,cx2+a*19,0,cz2+b*10,0xe8d29a);pyr(T,4.5,7,cx2+a*19,22,cz2+b*10,gold)}))}
+  if(monument(p.name,B,T,cx2,H(x0+cx2,z0+cz2),cz2)){hw=hd=24}
+  else if(t=='p'){hw=24;hd=14;box(B,44,12,26,cx2,0,cz2,0xf2e2b0);box(B,14,18,14,cx2,12,cz2,0xf6e8bc);pyr(T,9,14,cx2,30,cz2,gold);[-1,1].forEach(a=>[-1,1].forEach(b=>{box(B,6,22,6,cx2+a*19,0,cz2+b*10,0xe8d29a);pyr(T,4.5,7,cx2+a*19,22,cz2+b*10,gold)}))}
   else if(t=='g'){hw=hd=11;box(B,22,6,22,cx2,0,cz2,0xe6c27a);[[18,7],[14,7],[11,7],[8,7],[5,6]].reduce((y,s)=>{box(B,s[0],s[1],s[0],cx2,y,cz2,0xe9c88c);return y+s[1]},6);pyr(T,3,6,cx2,39,cz2,gold)}
   else if(t=='s'){hw=hd=11;box(B,20,110*Math.max(.8,pt.tall/2.2),20,cx2,0,cz2,0x7fb3d5);box(B,12,8,12,cx2,110*Math.max(.8,pt.tall/2.2),cz2,0x9fc8e0);box(T,.6,20,.6,cx2,110*Math.max(.8,pt.tall/2.2)+8,cz2,0xcccccc)}
   else if(t=='e'){hw=hd=12;box(B,24,4,24,cx2,0,cz2,0x6b5a45);[[18,12],[12,14],[8,16],[5,16]].reduce((y,s)=>{box(B,s[0],s[1],s[0],cx2,y,cz2,0x7a6650);return y+s[1]},4);box(T,1,14,1,cx2,50,cz2,0x6b5a45)}
